@@ -6,46 +6,48 @@ BEGIN:VEVENT
 SUMMARY:⚽ Inter - Genoa
 DTSTART:20261201T200000Z
 DTEND:20261201T220000Z
-DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Canal
- e 5\n⭐ Canal+\n🟡 Canale 5 Ⓖ\n🟠 Canale.5.it\n🟠 Canale 5 HD\n
- 🟠 Premier Sports 1
+DTSTAMP:20261201T200000Z
+UID:inter-20261201-inter-genoa@inter-calendar-bot
+DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Max S
+ port 3\n📺 PL - Polsat Sport 1\n📺 Canale 5\n📺 Polsat Sport HD\n
+ 📺 Polsat Sport\n📺 Polsat Sport 1 HD PL\n⚫ Sport TV1\n🟡 inter TV
+ \n🟡 Canale 5 Ⓖ\n⚪ Arena Sport 4 HD\n⚪ ARENA SPORT 4\n🟠 ZA - Su
+ perSport Variety 4\n🟠 IT - Canale 5\n🟠 IT - Inter TV\n🟠 CA - fubo
+  Sports Network\n🟠 HR - Arenasport 4\n🟠 RS - Arena Premium 2\n🟠 M
+ E - Arena PREMIUM 2\n🟠 MT - Canale 5\n🟠 Inter TV\n🟠 Canale 5 HD\n
+ 🟠 SPORT TV1 HD\n🟠 SS Variety 4\n🟠 Arena PREMIUM 2\n🟠 Arena Pre
+ mium 2 HD\n🟠 IT: INTER 24/7\n🟠 Cytavision Sports 4HD\n🟠 PREMIER S
+ PORTS UK\n🟠 МАТЧ! +0\n🟠 МАТЧ! Футбол 1 HD 50\n🟠 EN:
+  MBC Action\n🟠 Premier Sports 1
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Frosinone Calcio vs Inter
 DTSTART:20261205T170000Z
 DTEND:20261205T190000Z
+DTSTAMP:20261205T170000Z
+UID:inter-20261205-frosinone-calcio-vs-inter@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ beIN Sports
   Connect Hong Kong\n🟡 TV2\n☀️ Paramount+\n☀️ S Sport Turkey\n
  ☀️ S Sport\n☀️ Ziggo Sport 14 Netherlands\n☀️ Ziggo Sport 14\n
- ☀️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1
+ ☀️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1\n🟠 ZA - SuperSport V
+ ariety 2\n🟠 DK - TV 2 SPORT X
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Borussia Dortmund vs Inter
 DTSTART:20261209T200000Z
 DTEND:20261209T220000Z
+DTSTAMP:20261209T200000Z
+UID:inter-20261209-borussia-dortmund-vs-inter@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: UEFA Champions League\n\n📡 Canali TV:\n
- ⭐ TNT Sports TBC HBO Max\n⭐ TNT Sports TBC\n🟠 HBO Max
+ 🟠 HBO Max
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs Torino FC
 DTSTART:20261213T140000Z
 DTEND:20261213T160000Z
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n🟠 BBC iPlaye
- r\n🟠 BBC Sport Website\n🟠 BBC Alba
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚽ US Lecce vs Inter
-DTSTART:20261218T194500Z
-DTEND:20261218T214500Z
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ TNT Sports 
- 3\n🟠 HBO Max
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚽ Inter - Lazio
-DTSTART:20261222T200000Z
-DTEND:20261222T220000Z
-DESCRIPTION:🏆 Competizione: Supercoppa Italiana\n\n📡 Canali TV:\n⭐
-  TNT Sports\n🟠 BBC\n🟠 Premier Sports\n🟠 Atalanta\n🟠 Napoli\n
- 🟠 Roma
+DTSTAMP:20261213T140000Z
+UID:inter-20261213-inter-vs-torino-fc@inter-calendar-bot
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
+ i programmazione ufficiale ⏳
 END:VEVENT
 END:VCALENDAR
