@@ -9,16 +9,16 @@ DTEND:20261201T220000Z
 DTSTAMP:20261201T200000Z
 UID:inter-20261201-inter-genoa@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Max S
- port 3\n📺 PL - Polsat Sport 1\n📺 Canale 5\n📺 Polsat Sport HD\n
- 📺 Polsat Sport\n📺 Polsat Sport 1 HD PL\n⚫ Sport TV1\n🟡 inter TV
- \n🟡 Canale 5 Ⓖ\n⚪ Arena Sport 4 HD\n⚪ ARENA SPORT 4\n🟠 ZA - Su
- perSport Variety 4\n🟠 IT - Canale 5\n🟠 IT - Inter TV\n🟠 CA - fubo
-  Sports Network\n🟠 HR - Arenasport 4\n🟠 RS - Arena Premium 2\n🟠 M
- E - Arena PREMIUM 2\n🟠 MT - Canale 5\n🟠 Inter TV\n🟠 Canale 5 HD\n
- 🟠 SPORT TV1 HD\n🟠 SS Variety 4\n🟠 Arena PREMIUM 2\n🟠 Arena Pre
- mium 2 HD\n🟠 IT: INTER 24/7\n🟠 Cytavision Sports 4HD\n🟠 PREMIER S
- PORTS UK\n🟠 МАТЧ! +0\n🟠 МАТЧ! Футбол 1 HD 50\n🟠 EN:
-  MBC Action\n🟠 Premier Sports 1
+ port 3\n📺 PL - Polsat Sport 1\n📺 Canale 5\n📺 Polsat Sport 1 HD PL
+ \n📺 Polsat Sport HD\n📺 Polsat Sport\n⚫ Sport TV1\n🟡 inter TV\n
+ 🟡 Canale 5 Ⓖ\n⚪ Arena Sport 4 HD\n⚪ ARENA SPORT 4\n🟠 ZA - Supe
+ rSport Variety 4\n🟠 IT - Canale 5\n🟠 IT - Inter TV\n🟠 RS - Arena 
+ Premium 2\n🟠 CA - fubo Sports Network\n🟠 HR - Arenasport 4\n🟠 MT 
+ - Canale 5\n🟠 ME - Arena PREMIUM 2\n🟠 Cytavision Sports 4HD\n🟠 In
+ ter TV\n🟠 Canale 5 HD\n🟠 SS Variety 4\n🟠 IT: INTER 24/7\n🟠 EN:
+  MBC Action\n🟠 Arena PREMIUM 2\n🟠 Arena Premium 2 HD\n🟠 SPORT TV1
+  HD\n🟠 PREMIER SPORTS UK\n🟠 МАТЧ! +0\n🟠 МАТЧ! Футбо
+ л 1 HD 50\n🟠 Premier Sports 1
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Frosinone Calcio vs Inter
@@ -26,11 +26,14 @@ DTSTART:20261205T170000Z
 DTEND:20261205T190000Z
 DTSTAMP:20261205T170000Z
 UID:inter-20261205-frosinone-calcio-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ beIN Sports
-  Connect Hong Kong\n🟡 TV2\n☀️ Paramount+\n☀️ S Sport Turkey\n
- ☀️ S Sport\n☀️ Ziggo Sport 14 Netherlands\n☀️ Ziggo Sport 14\n
- ☀️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1\n🟠 ZA - SuperSport V
- ariety 2\n🟠 DK - TV 2 SPORT X
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ Sport 1\n
+ ⭐ beIN Sports Connect Hong Kong\n⭐ Bein Sports 3\n⭐ beIN Sports 1 Ho
+ ng Kong\n🟡 TV2\n☀️ Paramount+\n☀️ S Sport Turkey\n☀️ S Spor
+ t\n☀️ Ziggo Sport 14 Netherlands\n☀️ Ziggo Sport 14\n☀️ Voyo\n
+ ☀️ Sport 1 Israel\n☀️ TV2 Sport X Denmark\n☀️ TV2 Sport X\n☀
+ ️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1\n☀️ Movistar Plus+\n
+ ☀️ Orange Fútbol 3\n🟠 ZA - SuperSport Variety 2\n🟠 DK - TV 2 SP
+ ORT X
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Borussia Dortmund vs Inter
