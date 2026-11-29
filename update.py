@@ -14,7 +14,7 @@ import re
 import gzip
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
-
+ 
 API_KEY = os.getenv("FOOTBALL_DATA_KEY")
 URL_CANALI_BLU = os.getenv("URL_CANALI_BLU")
 URL_SECONDA_LISTA = os.getenv("URL_SECONDA_LISTA")
@@ -24,33 +24,45 @@ URL_CALENDARIO_FOTMOB = os.getenv(
     "URL_CALENDARIO_FOTMOB",
     "https://pub.fotmob.com/prod/pub/api/v2/calendar/team/8636.ics"
 )
-
-HEADERS = {
-    'X-Auth-Token': API_KEY or '',
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-}
-
+ 
+USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+ 
+# La chiave di football-data viene inviata SOLO a api.football-data.org (HEADERS_FD),
+# mai agli altri siti (EPG, playlist, scraping).
+HEADERS = {'User-Agent': USER_AGENT}
+HEADERS_FD = {'X-Auth-Token': API_KEY or '', 'User-Agent': USER_AGENT}
+ 
 WEB_SCRAPE_HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.9,it;q=0.8'
 }
-
-
+ 
+# ==========================================
+# CONFIGURAZIONE
+# ==========================================
+NUM_PARTITE = 4                           # partita di stasera + le 3 successive
+EPG_PW_GIORNI_MAX = 2                     # epg.pw non ha dati oltre ~2 giorni: oltre restituisce sempre gli stessi
+FINESTRA_PRIMA = timedelta(hours=3)       # un programma vale se inizia fino a 3h prima del calcio d'inizio...
+FINESTRA_DOPO = timedelta(hours=1, minutes=30)  # ...e fino a 1h30 dopo (esclude repliche notturne)
+PAUSA_SCRAPING_SEC = 0.6                  # pausa tra richieste a siti web diversi dagli EPG (anti-blocco)
+TOLLERANZA_ORARIA_SECONDI = 21600         # usata solo dalla vecchia funzione di controllo mirato (non piu' chiamata)
+ 
+ 
 def _crea_sessione_http(pool_maxsize=24):
     sessione = requests.Session()
     adapter = HTTPAdapter(pool_connections=pool_maxsize, pool_maxsize=pool_maxsize, max_retries=1)
     sessione.mount("http://", adapter)
     sessione.mount("https://", adapter)
     return sessione
-
-
+ 
+ 
 HTTP_SESSION = _crea_sessione_http(pool_maxsize=24)
-
+ 
 COMPETITIONS = ['SA', 'CL', 'COI', 'ITC', 'CLI', 'FR1']
 TEAM_ID = 108
 THESPORTSDB_TEAM_ID = "133604"
-
+ 
 PAESI_STANDARD = [
     'it', 'fr', 'es', 'pt', 'pl', 'us', 'ca', 'ar', 'za', 'ae', 'sa', 'qa', 'eg',
     'at', 'ch', 'de', 'be', 'lu', 'nl', 'cz', 'sk', 'hr', 'ba', 'rs', 'me', 'mk', 'si',
@@ -60,13 +72,29 @@ PAESI_STANDARD = [
     'jp', 'kr', 'in', 'pk', 'au', 'nz', 'br', 'mx', 'co', 'cl', 'pe', 'uy',
     've', 'ec', 'bo', 'py', 'cr', 'pa', 'do', 'jm', 'pr', 'ng', 'ke', 'gh', 'ma', 'tn', 'dz', 'ly'
 ]
-
+ 
+# Paesi per cui iptv-epg.org risponde sempre 404 (dal log di GitHub Actions): evitano richieste inutili.
+PAESI_IPTV_EPG_ORG_404 = {
+    'qa', 'sk', 'el', 'cy', 'md', 'kz', 'az', 'ee', 'ie', 'uk', 'uz', 'tj', 'kg',
+    'cn', 'pk', 'pr', 'ke', 'ma', 'tn', 'dz', 'ly'
+}
+PAESI_IPTV_EPG_ORG = [p for p in PAESI_STANDARD if p not in PAESI_IPTV_EPG_ORG_404]
+ 
+# Nomi file reali di epgshare01 quando differiscono da "<CODICE>1" (es. Grecia = GR1, Belgio = BE2)
+EPGSHARE_NOMI_FILE = {'el': 'GR1', 'be': 'BE2', 'gb': 'UK1'}
+ 
 # Parole chiave globali per scartare repliche e sintesi
 PAROLE_ESCLUSE_REPLICHE = [
     "powtórka", "skrót", "archiwum", "classic", "retransmisja",
     "replay", "highlights", "pregled", "youth", "u19", "mlodziezowa"
 ]
-
+ 
+# Programmi "di contorno" alla partita (non sono la diretta)
+PAROLE_ESCLUSE_EXTRA = (
+    "pre match", "post match", "prematch", "postmatch", "pre game", "post game",
+    "pregame", "postgame", "preview", "sintesi"
+)
+ 
 # ==========================================
 # BLACKLIST CANALI RIGOROSA
 # ==========================================
@@ -99,7 +127,7 @@ BLACKLIST_CANALI = {
     "Over 2.5 Goals Value Bets", "Corner Betting Tips", "Your country"
 }
 BLACKLIST_CANALI_LOWER = {b.lower() for b in BLACKLIST_CANALI}
-
+ 
 _FRASI_O_PAROLE_BLOCCATE_CANALI = [
     "dazn",
     "football", "premier league", "premiership", "serie a", "coppa italia",
@@ -114,7 +142,7 @@ _FRASI_O_PAROLE_BLOCCATE_CANALI = [
     "oddalerts alpha", "explore pro features", "home wins form", "your country"
 ]
 _REGEX_BLOCCATE_CANALI = [re.compile(rf'\b{re.escape(p)}\b', re.IGNORECASE) for p in _FRASI_O_PAROLE_BLOCCATE_CANALI]
-
+ 
 _RUMORE_UI_ODDALERTS_ESATTO = {
     "alerts", "more", "explore", "value bets", "oddalerts alpha",
     "bet of the day", "corners", "sports edge bot", "betslip generator",
@@ -130,8 +158,8 @@ _REGEX_RUMORE_UI_ODDALERTS = [
     re.compile(r'\b(alerts?|value\s*bets?|bet\s*builder|betslip|corner\s*betting|over\s*\d+(\.\d+)?|filter\s*presets?|pro\s*features?|csv\s*downloads?|your\s*country|edge\s*bot|home\s*wins?)\b', re.IGNORECASE),
     re.compile(r'^(more|explore|corners?|map|api|partners|odds|stats|standings|table|lineups|fixtures|results|pre)$', re.IGNORECASE)
 ]
-
-
+ 
+ 
 def _is_rumore_ui_web(testo):
     if not testo:
         return False
@@ -139,8 +167,8 @@ def _is_rumore_ui_web(testo):
     if low in _RUMORE_UI_ODDALERTS_ESATTO:
         return True
     return any(rx.search(low) for rx in _REGEX_RUMORE_UI_ODDALERTS)
-
-
+ 
+ 
 def is_blacklisted(nome_canale):
     if not nome_canale:
         return True
@@ -150,8 +178,8 @@ def is_blacklisted(nome_canale):
     if any(rx.search(low) for rx in _REGEX_BLOCCATE_CANALI):
         return True
     return any(rx.search(low) for rx in _REGEX_RUMORE_UI_ODDALERTS)
-
-
+ 
+ 
 def is_prime_video_channel(testo):
     if not testo:
         return False
@@ -161,52 +189,52 @@ def is_prime_video_channel(testo):
         or "amazon prime" in t
         or bool(re.search(r'\bprime\s*(video|sport|it|uk|ch|de|fr|es|pt|pl)?\b', t))
     )
-
-
+ 
+ 
 def _is_eleven_sports_portugal(nome_canale):
     if not nome_canale:
         return False
     low = nome_canale.lower()
     return "eleven" in low and ("portugal" in low or re.search(r'\bpt\b', low) is not None)
-
-
+ 
+ 
 def _is_max_sport_1_4(nome_canale):
     if not nome_canale:
         return False
     return bool(re.search(r'\bmax\s*sport\s*[1-4]\b', nome_canale, flags=re.IGNORECASE))
-
-
+ 
+ 
 # ==========================================
 # NORMALIZZAZIONE NOMI CANALI
 # ==========================================
 def normalizza_nome_canale(ch_name):
     if not ch_name:
         return ""
-
+ 
     ch_lower = ch_name.lower()
-
+ 
     if 'setanta' in ch_lower:
         is_eurasia = any(tag in ch_lower for tag in ['[uz]', '[ge]', '[ua]', '[kz]', 'eurasia', 'kazakhstan', 'georgia', 'ukraine', 'uzbekistan'])
         if '2' in ch_lower or 'second' in ch_lower:
             return "Setanta Sport 2 Eurasia" if is_eurasia else "Setanta Sport 2"
         return "Setanta Sport 1 Eurasia" if is_eurasia else "Setanta Sport 1"
-
+ 
     m_max = re.search(r'\bmax\s*sport\s*([1-4])\b', ch_name, flags=re.IGNORECASE)
     if m_max:
         return f"Max Sport {m_max.group(1)}"
-
+ 
     if is_prime_video_channel(ch_name):
         return "Prime Video"
-
+ 
     if ch_lower in {"italia uno", "italia 1"} or re.fullmatch(r'italia\s*(uno|1)', ch_lower):
         return "Italia 1"
-
+ 
     if ch_lower in {"canale cinque", "canale 5"} or re.fullmatch(r'canale\s*(cinque|5)', ch_lower):
         return "Canale 5"
-
+ 
     return ch_name.strip()
-
-
+ 
+ 
 # ==========================================
 # ID ESCLUSIVI EPG.PW - CANALI TV (📺)
 # ==========================================
@@ -263,7 +291,7 @@ EPG_PW_TV_IDS = {
     "585499": "Rai 1",
     "585468": "Rai 2"
 }
-
+ 
 # ==========================================
 # ID ESCLUSIVI EPG.PW - CANALI TARGET (⭐)
 # ==========================================
@@ -425,10 +453,10 @@ EPG_PW_TARGET_IDS = {
     "438442": "ORF 1",
     "580954": "A Spor"
 }
-
+ 
 TUTTI_I_TARGET_PW = {**EPG_PW_TARGET_IDS, **EPG_PW_TV_IDS}
 CANALI_DIAG_DETTAGLIO_IDS = {"6340", "6338", "535764"}
-
+ 
 CANALI_STELLE = {
     "QazSport", "5Sport", "5Sport Live", "5Sport Plus",
     "Sport", "Šport",
@@ -486,7 +514,7 @@ CANALI_STELLE = {
     "CBS Sports Golazo", "Fox Deportes", "Fox Sports 1", "Fox Sports 2",
     "Fox Sports 3", "Fox Sport HD", "Fox Soccer Plus"
 }
-
+ 
 CANALI_TV_CLASSICI = set(EPG_PW_TV_IDS.values()).difference({"Ziggo Sport", "Ziggo Sport 1"}).union({
     "Eleven Sports 1", "Eleven Sports 2", "Eleven Sports 3", "Eleven Sports 4",
     "Eleven Sports", "Eleven Sports 1 Poland", "Eleven Sports 2 Poland", "Eleven Sports 3 Poland", "Eleven Sports 4 Poland",
@@ -504,7 +532,7 @@ CANALI_TV_CLASSICI = set(EPG_PW_TV_IDS.values()).difference({"Ziggo Sport", "Zig
     "Sky Sport Austria 1", "Sky Sport Austria 3", "Sky Sport Arena",
     "RSI LA1", "RSI LA2", "Rai 1", "Rai 2", "Canale 5", "Italia 1", "Italia Uno", "TV8", "Prime Video"
 })
-
+ 
 INFO_CANALI = {}
 PROGRAMMI_EPG = []
 TUTTI_I_CANALI_BLU = set()
@@ -515,12 +543,12 @@ URLS_EPG_DINAMICI = set()
 PAGINE_INDICE_EPG = {
     "https://ge.m3uiptv.com/epg-tv-xml/"
 }
-
+ 
 CANALI_SOLE_ODDALERTS_PER_MATCH = {}
-
+ 
 _CANALI_DALLE_LISTE_IPTV = set()
 _CANALI_DALLE_LISTE_IPTV_NORM = set()
-
+ 
 _EPG_PW_XML_CACHE = {}
 _EPG_PW_FAILED_KEYS = set()
 _EPG_PW_CACHE_LOCK = threading.Lock()
@@ -528,20 +556,25 @@ _EPG_PW_PACE_LOCK = threading.Lock()
 _EPG_PW_LAST_CALL_TS = 0.0
 _PRINT_LOCK = threading.Lock()
 _LOGGED_DIAG_KEYS = set()
-
-
+ 
+# Finestre orarie (inizio, fine) intorno ai calci d'inizio delle partite da analizzare.
+# Riempite in fetch_next_matches PRIMA di scaricare gli EPG: servono a tenere in memoria solo i programmi utili.
+FINESTRE_MATCH = []
+_RX_INTER_TITOLO = re.compile(r'\b(inter|internazionale)\b')
+ 
+ 
 def _log(msg):
     with _PRINT_LOCK:
         print(msg)
-
-
+ 
+ 
 def _log_una_volta(chiave, msg):
     with _PRINT_LOCK:
         if chiave not in _LOGGED_DIAG_KEYS:
             _LOGGED_DIAG_KEYS.add(chiave)
             print(msg)
-
-
+ 
+ 
 def _parsa_start_epg_utc(start_str):
     if not start_str:
         return None
@@ -551,23 +584,71 @@ def _parsa_start_epg_utc(start_str):
         return None
     dt_base = datetime.strptime(m.group(1), '%Y%m%d%H%M%S')
     tz_part = (m.group(2) or "").strip().upper()
-
+ 
     if not tz_part or tz_part in {"Z", "UTC", "GMT"}:
         return dt_base.replace(tzinfo=timezone.utc)
-
+ 
     tz_clean = tz_part.replace(":", "")
     try:
         offset_dt = datetime.strptime(tz_clean, "%z")
         return dt_base.replace(tzinfo=offset_dt.tzinfo).astimezone(timezone.utc)
     except ValueError:
         return dt_base.replace(tzinfo=timezone.utc)
-
-
+ 
+ 
+def _start_in_finestra_match(prog_start, match_utc):
+    """True se il programma inizia tra (calcio d'inizio - FINESTRA_PRIMA) e (calcio d'inizio + FINESTRA_DOPO)."""
+    if not prog_start or not match_utc:
+        return False
+    diff = (prog_start - match_utc).total_seconds()
+    return -FINESTRA_PRIMA.total_seconds() <= diff <= FINESTRA_DOPO.total_seconds()
+ 
+ 
+def _programma_utile(title_norm, start_str):
+    """Filtro precoce (in fase di parsing): tiene solo i titoli con 'Inter' che cadono in una finestra match.
+    A valle la ricerca richiede comunque Inter + finestra oraria, quindi il risultato non cambia."""
+    if not _RX_INTER_TITOLO.search(title_norm):
+        return False
+    if not FINESTRE_MATCH:
+        return True
+    start = _parsa_start_epg_utc(start_str)
+    if not start:
+        return False
+    return any(a <= start <= b for a, b in FINESTRE_MATCH)
+ 
+ 
+def _ha_stagione_passata(title_norm, match_utc):
+    """Riconosce titoli di repliche con stagione passata (es. 'inter genoa 24 25'). La stagione corrente non e' esclusa."""
+    if not match_utc:
+        return False
+    anno_stagione = match_utc.year if match_utc.month >= 7 else match_utc.year - 1
+    for a, b in re.findall(r'\b(\d{2})\s(\d{2})\b', title_norm):
+        a_i, b_i = int(a), int(b)
+        if (a_i + 1) % 100 == b_i and a_i != anno_stagione % 100:
+            return True
+    return False
+ 
+ 
+def _keywords_competizione(competizione):
+    """Parole chiave della competizione della partita: usate come ripiego solo se il titolo e' coerente con QUESTA partita."""
+    c = normalizza_testo(competizione or "")
+    kw = set()
+    if "serie a" in c:
+        kw.add("serie a")
+    if "champions" in c:
+        kw.update({"champions", "ucl"})
+    if "coppa italia" in c or "italian cup" in c:
+        kw.update({"coppa italia", "italian cup"})
+    if "supercoppa" in c or "super cup" in c:
+        kw.update({"supercoppa", "super cup"})
+    return kw
+ 
+ 
 def _chiave_match_sole(match_name, ora_utc):
     data_g = ora_utc.strftime('%Y-%m-%d') if isinstance(ora_utc, datetime) else str(ora_utc)[:10]
     return f"{normalizza_testo(match_name)}|{data_g}"
-
-
+ 
+ 
 _TRADUZIONI_ESTERE = {
     'интер': 'inter', 'ιντερ': 'inter', 'ınter': 'inter',
     'inter de milao': 'inter', 'inter milao': 'inter', 'inter mediolan': 'inter',
@@ -584,25 +665,25 @@ _TRADUZIONI_ESTERE = {
     'спорт': 'sport', 'sport': 'sport', 'ספורט 5': '5sport',
     'qazsport': 'qazsport', 'setanta': 'setanta'
 }
-
-
+ 
+ 
 def normalizza_testo(testo):
     if not testo:
         return ""
     testo_pulito = re.sub(r'\b(hd|fhd|4k|uhd|sd|hevc|iptv|live|ex|1080p|720p)\b', '', testo, flags=re.IGNORECASE)
     testo_pulito = re.sub(r'\[.*?\]|\(.*?\)', '', testo_pulito)
     testo_pulito = re.sub(r'[^\w\s\u0400-\u04FF\u0370-\u03FF\u0590-\u05FF]', ' ', testo_pulito)
-
+ 
     testo_lower = testo_pulito.lower()
     for estero, lat in _TRADUZIONI_ESTERE.items():
         if estero in testo_lower:
             testo_lower = testo_lower.replace(estero, lat)
-
+ 
     nfkd_form = unicodedata.normalize('NFKD', testo_lower)
     risultato = "".join([c for c in nfkd_form if not unicodedata.combining(c)])
     return " ".join(risultato.split()).strip()
-
-
+ 
+ 
 def _applica_alias_speciali(nome_canale):
     low = nome_canale.lower()
     if "5sport" in low or "sport 5" in low or "ספורט 5" in nome_canale:
@@ -610,8 +691,8 @@ def _applica_alias_speciali(nome_canale):
     if "qazsport" in low:
         return "QazSport"
     return nome_canale
-
-
+ 
+ 
 def pulisci_etichetta_canale(nome_canale):
     if not nome_canale:
         return ""
@@ -630,8 +711,8 @@ def pulisci_etichetta_canale(nome_canale):
     if not pulito_norm or _is_rumore_ui_web(pulito_norm) or is_blacklisted(pulito_norm):
         return ""
     return "Prime Video" if is_prime_video_channel(pulito_norm) else pulito_norm
-
-
+ 
+ 
 def _registra_canale_lista_iptv(nome_canale):
     if not nome_canale or is_blacklisted(nome_canale):
         return
@@ -642,8 +723,8 @@ def _registra_canale_lista_iptv(nome_canale):
     norm = normalizza_testo(c_pulito)
     if norm:
         _CANALI_DALLE_LISTE_IPTV_NORM.add(norm)
-
-
+ 
+ 
 def _canale_in_liste_iptv(nome_canale):
     if not nome_canale or _is_rumore_ui_web(nome_canale):
         return False
@@ -661,8 +742,8 @@ def _canale_in_liste_iptv(nome_canale):
         len(n_lista) >= 4 and (n_lista in norm_c or norm_c in n_lista)
         for n_lista in _CANALI_DALLE_LISTE_IPTV_NORM
     )
-
-
+ 
+ 
 def analizza_m3u_esteso(testo_m3u, target_set):
     current_tvg_id = None
     for line in testo_m3u.splitlines():
@@ -678,7 +759,7 @@ def analizza_m3u_esteso(testo_m3u, target_set):
                         URLS_EPG_DINAMICI.add(u_clean)
             except Exception:
                 pass
-
+ 
         if line.startswith("#EXTINF:"):
             current_tvg_id = None
             if 'tvg-id="' in line:
@@ -701,8 +782,8 @@ def analizza_m3u_esteso(testo_m3u, target_set):
                 c_name = _applica_alias_speciali(normalizza_nome_canale(c_name))
                 target_set.add(c_name)
                 _registra_canale_lista_iptv(c_name)
-
-
+ 
+ 
 def _carica_lista_singola(url, target_set):
     if not url:
         return
@@ -723,8 +804,8 @@ def _carica_lista_singola(url, target_set):
                     _registra_canale_lista_iptv(c_name)
     except Exception:
         pass
-
-
+ 
+ 
 def _estrai_link_epg_da_pagina_html(url_pagina):
     trovati = []
     try:
@@ -743,8 +824,8 @@ def _estrai_link_epg_da_pagina_html(url_pagina):
     except Exception as e:
         _log_una_volta(f"idx_exc:{url_pagina}:{type(e).__name__}", f"   ⚠️ Indice EPG ({url_pagina}): errore ({type(e).__name__})")
     return trovati
-
-
+ 
+ 
 def carica_canali_esterni():
     playlist = [
         ("BLU", URL_CANALI_BLU, TUTTI_I_CANALI_BLU),
@@ -752,31 +833,31 @@ def carica_canali_esterni():
         ("GIALLA", URL_TERZA_LISTA, TUTTI_I_CANALI_GIALLI)
     ]
     urls_6 = [u.strip() for u in (URLS_SEI_PLAYLIST or "").split() if u.strip()]
-
+ 
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = [executor.submit(_carica_lista_singola, url, target_set) for _, url, target_set in playlist if url]
         futures.extend(executor.submit(_carica_lista_singola, u, TUTTI_I_CANALI_BIANCHI) for u in urls_6)
         for fut in as_completed(futures):
             fut.result()
-
+ 
     for cid, cname in TUTTI_I_TARGET_PW.items():
         cname_norm = normalizza_nome_canale(cname)
         if not is_blacklisted(cname_norm):
             TUTTI_I_CANALI_BLU.add(cname_norm)
             INFO_CANALI[cname_norm] = {"id": cid}
             INFO_CANALI[normalizza_testo(cname_norm)] = {"id": cid}
-
+ 
     for can_it in ["Canale 5", "Italia 1", "Italia Uno", "Prime Video"]:
         can_norm = normalizza_nome_canale(can_it)
         TUTTI_I_CANALI_BLU.add(can_norm)
         INFO_CANALI[can_norm] = {"id": can_norm}
         INFO_CANALI[normalizza_testo(can_norm)] = {"id": can_norm}
-
+ 
     for extra_fixed, extra_id in [("5Sport", "5Sport.il"), ("QazSport", "QazSport.kz")]:
         TUTTI_I_CANALI_BLU.add(extra_fixed)
         INFO_CANALI[extra_fixed] = {"id": extra_id}
         INFO_CANALI[normalizza_testo(extra_fixed)] = {"id": extra_id}
-
+ 
     open_epg_mappatura = {
         'it': 'italy1', 'fr': 'france', 'es': 'spain', 'pt': 'portugal', 'pl': 'poland',
         'us': 'usa', 'ca': 'canada', 'ar': 'argentina', 'za': 'southafrica', 'ae': 'uae',
@@ -800,22 +881,27 @@ def carica_canali_esterni():
         'tr': 'Turkey', 'ru': 'Russia', 'ua': 'Ukraine', 'el': 'Greece', 'uk': 'Uk', 'gb': 'Uk',
         'br': 'Brazil'
     }
-
+ 
+    # NB: iptv-epg.org NON e' piu' qui: viene gia' scaricato da scarica_e_processa_paese (evita il doppio download)
     for p in PAESI_STANDARD:
-        URLS_EPG_DINAMICI.add(f"https://iptv-epg.org/files/epg-{p}.xml")
         URLS_EPG_DINAMICI.add(f"https://iptv-org.github.io/iptv/countries/{p}.m3u")
-        URLS_EPG_DINAMICI.add(f"https://epgshare01.online/epgshare01/epg_ripper_{p.upper()}1.xml.gz")
+        nome_file_epgshare = EPGSHARE_NOMI_FILE.get(p, f"{p.upper()}1")
+        URLS_EPG_DINAMICI.add(f"https://epgshare01.online/epgshare01/epg_ripper_{nome_file_epgshare}.xml.gz")
         URLS_EPG_DINAMICI.add(f"https://free-epg.de/api/epg/{p}.xml.gz")
         URLS_EPG_DINAMICI.add(f"https://epg.lat/files/{p}.xml.gz")
         if p in open_epg_mappatura:
             URLS_EPG_DINAMICI.add(f"https://www.open-epg.com/files/{open_epg_mappatura[p]}.xml.gz")
-
+ 
     for _, cartella_name in globetv_mappatura.items():
         for i in range(1, 4):
             URLS_EPG_DINAMICI.add(f"https://raw.githubusercontent.com/globetvapp/epg/main/{cartella_name}/{cartella_name.lower()}{i}.xml")
-
+ 
     URLS_EPG_DINAMICI.update([
         "https://epgshare01.online/epgshare01/epg_ripper_ALL_SOURCES1.xml.gz",
+        # File epgshare01 dedicati allo sport
+        "https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz",
+        "https://epgshare01.online/epgshare01/epg_ripper_US_SPORTS1.xml.gz",
+        "https://epgshare01.online/epgshare01/epg_ripper_SPORTKLUB1.xml.gz",
         "https://iptv-org.github.io/iptv/index.country.m3u",
         "https://epg.pw/xmltv/epg.xml.gz",
         "https://iptvx.one/EPG",
@@ -828,24 +914,23 @@ def carica_canali_esterni():
         "http://epg.one/epg.xml.gz",
         "https://tvprofil.net/xmltv/data/epg_tvprofil.net.xml"
     ])
-
+ 
     for pagina_idx in sorted(PAGINE_INDICE_EPG):
         for link_estr in _estrai_link_epg_da_pagina_html(pagina_idx):
             URLS_EPG_DINAMICI.add(link_estr)
-
-
+ 
+ 
 _PAROLE_DA_SCARTARE_EPG = [
     "journal", "news", "jt ", "le 20h", "informazione", "cronaca", "edition", "bulletin",
     "notiziario", "tg", "meteo", "weather", "documentary", "documentario", "film", "serie",
     "show", "talk", "magazine", "tribunal", "court", "process", "новости", "wiadomosci",
     "haber", "deltio", "interview"
 ] + PAROLE_ESCLUSE_REPLICHE
-
-_CANALI_SUBSTRING_BLOCCATI = (
-    "news", "cnews", "court", "cnn", "bbc", "bmt", "tagesschau", "w24", "rt"
-)
-
-
+ 
+# FIX: prima era un controllo per sottostringa, e "rt" scartava ogni canale con "sport" nel nome.
+_RX_CANALI_BLOCCATI = re.compile(r'\b(news|cnews|court|cnn|bbc|bmt|tagesschau|w24|rt)\b')
+ 
+ 
 def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente Sconosciuta"):
     programmi_locali = []
     try:
@@ -864,35 +949,39 @@ def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente
                             valid_channel_ids.add(normalizza_testo(ch_name))
                             if is_prime_video_channel(ch_name):
                                 valid_channel_ids.add("Prime Video")
-            elem.clear()
-
+                # FIX: si svuota solo <channel>, DOPO averlo letto. Prima elem.clear() veniva chiamato anche
+                # su <display-name> (che si chiude prima di <channel>) e i nomi dei canali andavano persi.
+                elem.clear()
+            elif elem.tag == 'programme':
+                elem.clear()
+ 
         for _, elem in ET.iterparse(io.BytesIO(content_bytes), events=("end",)):
             if elem.tag == 'programme':
                 ch = elem.get('channel') or ""
                 ch_lookup = _applica_alias_speciali(normalizza_nome_canale(channel_id_to_name.get(ch, ch)))
                 ch_lookup_lower = ch_lookup.lower()
-
-                if is_blacklisted(ch_lookup) or any(b in ch_lookup_lower for b in _CANALI_SUBSTRING_BLOCCATI):
+ 
+                if is_blacklisted(ch_lookup) or _RX_CANALI_BLOCCATI.search(ch_lookup_lower):
                     elem.clear()
                     continue
-
+ 
                 if "okko" in ch_lookup_lower or "окко" in ch_lookup_lower:
                     ch_lookup = "Okko Futbol" if ("football" in ch_lookup_lower or "футбол" in ch_lookup_lower or "prajm" in ch_lookup_lower) else "Okko Sport"
                     ch_lookup_lower = ch_lookup.lower()
-
+ 
                 title_el = elem.find('title')
                 title_text = title_el.text if (title_el is not None and title_el.text) else ""
                 title_norm = normalizza_testo(title_text)
                 desc_el = elem.find('desc')
                 desc_text = desc_el.text if (desc_el is not None and desc_el.text) else ""
                 desc_norm = normalizza_testo(desc_text)
-
+ 
                 is_prime_context = (
                     is_prime_video_channel(ch_lookup)
                     or is_prime_video_channel(title_text)
                     or is_prime_video_channel(desc_text)
                 )
-
+ 
                 if (
                     ch in TUTTI_I_TARGET_PW
                     or ch in ("5Sport.il", "QazSport.kz")
@@ -912,8 +1001,16 @@ def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente
                         ch_lookup = "QazSport"
                     elif is_prime_video_channel(ch_lookup):
                         ch_lookup = "Prime Video"
-
-                    if title_text and elem.get('start') and not any(scarto in title_norm for scarto in _PAROLE_DA_SCARTARE_EPG):
+ 
+                    # FIX: le parole da scartare (es. "serie") eliminavano ogni titolo con "Serie A".
+                    # Se nel titolo c'e' Inter il filtro non si applica (repliche/sintesi sono escluse piu' avanti).
+                    ha_inter = bool(_RX_INTER_TITOLO.search(title_norm))
+                    if (
+                        title_text
+                        and elem.get('start')
+                        and (ha_inter or not any(scarto in title_norm for scarto in _PAROLE_DA_SCARTARE_EPG))
+                        and _programma_utile(title_norm, elem.get('start'))
+                    ):
                         programmi_locali.append({
                             'channel': ch,
                             'channel_name': ch_lookup,
@@ -928,8 +1025,8 @@ def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente
     except Exception as e:
         _log_una_volta(f"stream_err:{source_label}", f"   ⚠️ Errore lettura EPG su {source_label}: {e}")
     return programmi_locali
-
-
+ 
+ 
 def scarica_e_processa_paese(paese, valid_channel_ids):
     label = f"IPTV-EPG Paese [{paese.upper()}]"
     try:
@@ -941,8 +1038,8 @@ def scarica_e_processa_paese(paese, valid_channel_ids):
     except Exception as e:
         _log_una_volta(f"paese_exc:{paese}", f"   ⚠️ {label}: timeout/errore rete ({type(e).__name__})")
     return []
-
-
+ 
+ 
 def scarica_e_processa_gz_dinamico(url_dinamico, valid_channel_ids):
     label = f"URL Dinamico ({url_dinamico[:45]}...)"
     try:
@@ -960,8 +1057,8 @@ def scarica_e_processa_gz_dinamico(url_dinamico, valid_channel_ids):
     except Exception as e:
         _log_una_volta(f"dyn_exc:{url_dinamico}", f"   ⚠️ {label}: timeout/errore ({type(e).__name__})")
     return []
-
-
+ 
+ 
 def _attendi_passo_epg_pw(min_interval=0.18):
     global _EPG_PW_LAST_CALL_TS
     with _EPG_PW_PACE_LOCK:
@@ -970,8 +1067,8 @@ def _attendi_passo_epg_pw(min_interval=0.18):
         if delta < min_interval:
             time.sleep(min_interval - delta)
         _EPG_PW_LAST_CALL_TS = time.monotonic()
-
-
+ 
+ 
 def _sembra_xml_valido(content_bytes):
     if not content_bytes or len(content_bytes) < 120:
         return False
@@ -979,18 +1076,18 @@ def _sembra_xml_valido(content_bytes):
     if testa.startswith(b"<!doctype html") or testa.startswith(b"<html"):
         return False
     return b"<programme" in content_bytes or b"<tv" in content_bytes
-
-
+ 
+ 
 def _ottieni_xml_epg_pw(ch_id, data_partita_str, timeout=15, force_retry=False):
     ch_id_str = str(ch_id)
     cache_key = (data_partita_str, ch_id_str)
     with _EPG_PW_CACHE_LOCK:
         if not force_retry and cache_key in _EPG_PW_XML_CACHE:
             return _EPG_PW_XML_CACHE[cache_key]
-
+ 
     url = f"https://epg.pw/api/epg.xml?lang=en&timezone=VVRD&date={data_partita_str}&channel_id={ch_id_str}"
     ultimo_esito = "vuoto"
-
+ 
     for tentativo in range(2):
         _attendi_passo_epg_pw(min_interval=0.18 if tentativo == 0 else 0.55)
         try:
@@ -1015,7 +1112,7 @@ def _ottieni_xml_epg_pw(ch_id, data_partita_str, timeout=15, force_retry=False):
                     _EPG_PW_XML_CACHE[cache_key] = res.content
                     _EPG_PW_FAILED_KEYS.discard(cache_key)
                 return res.content
-
+ 
             ultimo_esito = f"risposta non XML / incompleta ({len(res.content or b'')} byte)"
             if ch_id_str in CANALI_DIAG_DETTAGLIO_IDS:
                 _log_una_volta(f"pw_diag_invalid:{ch_id_str}:{data_partita_str}:{tentativo}", f"   ⚠️ EPG.PW ID {ch_id_str} ({data_partita_str}, tentativo {tentativo + 1}): {ultimo_esito}")
@@ -1029,15 +1126,15 @@ def _ottieni_xml_epg_pw(ch_id, data_partita_str, timeout=15, force_retry=False):
                 _log_una_volta(f"pw_exc:{type(e).__name__}", f"   ⚠️ EPG.PW: errore di rete ({type(e).__name__})")
             if tentativo == 0:
                 time.sleep(0.4)
-
+ 
     if ch_id_str in CANALI_DIAG_DETTAGLIO_IDS:
         _log_una_volta(f"pw_diag_fail:{ch_id_str}:{data_partita_str}:{ultimo_esito}", f"   ⚠️ EPG.PW ID {ch_id_str} ({data_partita_str}) non disponibile: {ultimo_esito}")
-
+ 
     with _EPG_PW_CACHE_LOCK:
         _EPG_PW_FAILED_KEYS.add(cache_key)
     return b""
-
-
+ 
+ 
 def scarica_singolo_id_pw(args):
     ch_id, ch_name, data_partita_str, force_retry = args
     if is_blacklisted(ch_name):
@@ -1054,13 +1151,13 @@ def scarica_singolo_id_pw(args):
     for p in progs:
         p['channel_name'] = nome_norm
     return progs
-
-
+ 
+ 
 def scarica_epg_mirato_per_data(data_partita_str, ids_subset=None, force_retry=False):
     mappa_ids = ids_subset if ids_subset is not None else TUTTI_I_TARGET_PW
     args_list = [(ch_id, ch_name, data_partita_str, force_retry) for ch_id, ch_name in mappa_ids.items()]
     programmi_mirati = []
-
+ 
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = [executor.submit(scarica_singolo_id_pw, arg) for arg in args_list]
         for future in as_completed(futures):
@@ -1068,38 +1165,45 @@ def scarica_epg_mirato_per_data(data_partita_str, ids_subset=None, force_retry=F
             if progs:
                 programmi_mirati.extend(progs)
     return programmi_mirati
-
-
+ 
+ 
 def scarica_tutti_gli_epg(date_str_list):
     global PROGRAMMI_EPG
     valid_channel_ids = set(TUTTI_I_TARGET_PW.keys())
     valid_channel_ids.update({"5Sport.il", "QazSport.kz", "Prime Video", "prime video"})
-
+ 
     for nome, info in INFO_CANALI.items():
         if not is_blacklisted(nome):
             if info.get("id"):
                 valid_channel_ids.add(str(info.get("id")))
             valid_channel_ids.add(normalizza_testo(nome))
             valid_channel_ids.add(nome)
-
+ 
     urls_uniche = list(dict.fromkeys(URLS_EPG_DINAMICI))
-
+ 
     with ThreadPoolExecutor(max_workers=12) as executor:
-        futures = [executor.submit(scarica_e_processa_paese, p, valid_channel_ids) for p in PAESI_STANDARD]
+        futures = [executor.submit(scarica_e_processa_paese, p, valid_channel_ids) for p in PAESI_IPTV_EPG_ORG]
         futures.extend(executor.submit(scarica_e_processa_gz_dinamico, u, valid_channel_ids) for u in urls_uniche)
         for future in as_completed(futures):
             risultati = future.result()
             if risultati:
                 PROGRAMMI_EPG.extend(risultati)
-
-    for data_str in sorted(set(date_str_list)):
+ 
+    # epg.pw: oltre ~2 giorni restituisce sempre gli stessi dati, quindi si scaricano solo le date vicine.
+    limite_pw = (datetime.now(timezone.utc) + timedelta(days=EPG_PW_GIORNI_MAX)).strftime('%Y%m%d')
+    date_pw = sorted(d for d in set(date_str_list) if d <= limite_pw)
+    date_saltate = sorted(d for d in set(date_str_list) if d > limite_pw)
+    if date_saltate:
+        _log(f"ℹ️ EPG.PW: date oltre {EPG_PW_GIORNI_MAX} giorni non richieste ({', '.join(date_saltate)}).")
+ 
+    for data_str in date_pw:
         progs_mirati = scarica_epg_mirato_per_data(data_str, force_retry=False)
         if progs_mirati:
             PROGRAMMI_EPG.extend(progs_mirati)
-
-    _log(f"Totale programmi salvati in memoria (inclusi flussi TV aggiuntivi): {len(PROGRAMMI_EPG)}")
-
-
+ 
+    _log(f"Totale programmi utili salvati in memoria: {len(PROGRAMMI_EPG)}")
+ 
+ 
 def pulisci_nome(nome):
     return (
         nome.replace("Football Club Internazionale Milano", "Inter")
@@ -1107,8 +1211,8 @@ def pulisci_nome(nome):
             .replace("FC Inter", "Inter")
             .replace("Internazionale", "Inter")
     )
-
-
+ 
+ 
 # ==========================================
 # INTEGRAZIONE CALENDARIO FOTMOB ICS (ANTI-DOPPIONI)
 # ==========================================
@@ -1118,8 +1222,8 @@ def _dt_to_utc(dt_val):
             return dt_val.replace(tzinfo=timezone.utc)
         return dt_val.astimezone(timezone.utc)
     return datetime(dt_val.year, dt_val.month, dt_val.day, 0, 0, tzinfo=timezone.utc)
-
-
+ 
+ 
 def _is_doppione_partita(ora_utc, partite_esistenti, tolleranza_ore=4):
     for p in partite_esistenti:
         p_utc = p['ora_utc']
@@ -1128,51 +1232,51 @@ def _is_doppione_partita(ora_utc, partite_esistenti, tolleranza_ore=4):
         if abs((p_utc - ora_utc).total_seconds()) <= tolleranza_ore * 3600:
             return True
     return False
-
-
+ 
+ 
 def recupera_partite_da_fotmob(url_fotmob, partite_esistenti):
     nuove_partite = []
     if not url_fotmob:
         return nuove_partite
-
+ 
     url_clean = url_fotmob.strip()
     if "cid=" in url_clean:
         url_clean = url_clean.split("cid=", 1)[1]
     if url_clean.lower().startswith("webcal://"):
         url_clean = "https://" + url_clean[9:]
-
+ 
     try:
         resp = HTTP_SESSION.get(url_clean, headers=HEADERS, timeout=12)
         if resp.status_code != 200 or not resp.text:
             _log(f"Calendario FotMob non disponibile (status {resp.status_code}).")
             return nuove_partite
-
+ 
         cal = Calendar.from_ical(resp.text)
         adesso = datetime.now(timezone.utc)
-
+ 
         for component in cal.walk('vevent'):
             summary_raw = str(component.get('summary', '')).strip()
             if not summary_raw:
                 continue
-
+ 
             summary_norm = normalizza_testo(summary_raw)
             if any(pe in summary_norm for pe in PAROLE_ESCLUSE_REPLICHE):
                 continue
-
+ 
             dtstart_prop = component.get('dtstart')
             if not dtstart_prop:
                 continue
-
+ 
             ora_utc = _dt_to_utc(dtstart_prop.dt)
             if ora_utc.date() < adesso.date():
                 continue
-
+ 
             if _is_doppione_partita(ora_utc, partite_esistenti + nuove_partite):
                 continue
-
+ 
             nome_pulito = pulisci_nome(summary_raw)
             nome_pulito = re.sub(r'^[^\w\s]+\s*', '', nome_pulito).strip()
-
+ 
             home, away = "Inter", nome_pulito
             for sep in (" vs ", " - ", " v "):
                 if sep in nome_pulito:
@@ -1180,7 +1284,7 @@ def recupera_partite_da_fotmob(url_fotmob, partite_esistenti):
                     home = pulisci_nome(parti[0].strip())
                     away = pulisci_nome(parti[1].strip())
                     break
-
+ 
             testo_completo = f"{summary_raw} {str(component.get('description', ''))}".lower()
             if "supercoppa" in testo_completo or "super cup" in testo_completo:
                 comp_label = "Supercoppa Italiana"
@@ -1188,7 +1292,7 @@ def recupera_partite_da_fotmob(url_fotmob, partite_esistenti):
                 comp_label = "Coppa Italia"
             else:
                 comp_label = "FotMob Calendar"
-
+ 
             nuove_partite.append({
                 'ora_utc': ora_utc,
                 'name': nome_pulito if nome_pulito else f"{home} vs {away}",
@@ -1196,18 +1300,42 @@ def recupera_partite_da_fotmob(url_fotmob, partite_esistenti):
                 'home': home,
                 'away': away
             })
-
+ 
         if nuove_partite:
             _log(f"Aggiunte {len(nuove_partite)} partite mancanti da FotMob.")
     except Exception as e:
         _log(f"Errore lettura calendario FotMob: {e}")
-
+ 
     return nuove_partite
-
-
+ 
+ 
 # ==========================================
 # FONTI WEB AGGIUNTIVE: PAGINE SQUADRA INTER, LIVE-FOOTBALLONTV & ODDALERTS
 # ==========================================
+_WEB_CACHE = {}
+_WEB_CACHE_LOCK = threading.Lock()
+ 
+ 
+class _RispostaWeb:
+    def __init__(self, status_code, text):
+        self.status_code = status_code
+        self.text = text
+ 
+ 
+def _get_web(url, timeout=11):
+    """GET con cache per URL e piccola pausa: la stessa pagina viene scaricata una volta sola per run,
+    non una volta per partita (meno richieste = meno rischio di blocco)."""
+    with _WEB_CACHE_LOCK:
+        if url in _WEB_CACHE:
+            return _WEB_CACHE[url]
+    time.sleep(PAUSA_SCRAPING_SEC)
+    res = HTTP_SESSION.get(url, headers=WEB_SCRAPE_HEADERS, timeout=timeout)
+    risposta = _RispostaWeb(res.status_code, res.text or "")
+    with _WEB_CACHE_LOCK:
+        _WEB_CACHE[url] = risposta
+    return risposta
+ 
+ 
 _RUOLO_O_RUMORE_WEB = {
     "tv", "live", "stream", "streaming", "watch", "channel", "channels",
     "schedule", "fixtures", "results", "standings", "table", "news",
@@ -1220,7 +1348,10 @@ _RUOLO_O_RUMORE_WEB = {
     "uk", "us", "usa", "italy", "spain", "france", "germany", "portugal",
     "poland", "greece", "croatia", "serbia", "bulgaria", "romania", "netherlands"
 }
-
+ 
+# Nomi che compaiono nelle pagine web ma non sono canali TV reali
+_TOKEN_RUMORE_EMITTENTI = {"tbc", "website", "iplayer", "bbc", "alba"}
+ 
 _PATTERN_RUMORE_WEB = [
     r'\b(previous|next)\s+slide\b',
     r'\b(show\s+broadcasts|read\s+(more|less)|see\s+every\s+.*game|live\s+football\s+on\s+tv|view\s+all\s+teams)\b',
@@ -1235,21 +1366,21 @@ _PATTERN_RUMORE_WEB = [
     r'\b(v|vs)\b'
 ]
 _REGEX_RUMORE_WEB = [re.compile(pat, re.IGNORECASE) for pat in _PATTERN_RUMORE_WEB]
-
-
+ 
+ 
 def _parole_avversario_match(home_team, away_team):
     h_norm = normalizza_testo(home_team)
     avversario = away_team if "inter" in h_norm else home_team
     av_norm = normalizza_testo(avversario)
     stop = {"fc", "ac", "as", "ssc", "us", "cf", "cd", "sc", "calcio", "inter", "internazionale", "milan", "vfb", "rb", "fk", "sk"}
     return [p for p in av_norm.split() if len(p) > 2 and p not in stop]
-
-
+ 
+ 
 def _estrai_emittenti_da_contenitore(el, av_parole):
     trovati = []
     if not el:
         return trovati
-
+ 
     candidati_testo = []
     for sub in el.find_all(["a", "span", "li", "img", "td"]):
         if sub.name == "img":
@@ -1262,12 +1393,14 @@ def _estrai_emittenti_da_contenitore(el, av_parole):
             txt = " ".join(sub.get_text(" ", strip=True).split())
             if txt and 2 <= len(txt) <= 32:
                 candidati_testo.append(txt)
-
+ 
     av_regexes = [re.compile(rf'\b{re.escape(ap)}\b') for ap in av_parole]
-
+ 
     for raw in candidati_testo:
         low = " ".join(raw.lower().strip().split())
         if not low or low in _RUOLO_O_RUMORE_WEB or _is_rumore_ui_web(low):
+            continue
+        if set(low.split()) & _TOKEN_RUMORE_EMITTENTI:
             continue
         if any(pe in low for pe in PAROLE_ESCLUSE_REPLICHE):
             continue
@@ -1280,7 +1413,7 @@ def _estrai_emittenti_da_contenitore(el, av_parole):
             continue
         if re.fullmatch(r'[\d\s:/\-\+\.]+', low):
             continue
-
+ 
         c_pulito = pulisci_etichetta_canale(raw)
         if c_pulito and len(c_pulito) >= 2 and not is_blacklisted(c_pulito):
             c_low = c_pulito.lower()
@@ -1292,26 +1425,26 @@ def _estrai_emittenti_da_contenitore(el, av_parole):
             ):
                 trovati.append(c_pulito)
     return trovati
-
-
+ 
+ 
 def cerca_canali_pagine_squadra_inter(home_team, away_team, data_partita):
     canali_trovati = []
     av_parole = _parole_avversario_match(home_team, away_team)
     av_regexes = [re.compile(rf'\b{re.escape(ap)}\b') for ap in av_parole]
     data_str = data_partita.strftime('%Y-%m-%d') if isinstance(data_partita, datetime) else str(data_partita)[:10]
-
+ 
     pagine_squadra = [
         "https://whichtvchannel.com/football/teams/inter-milan",
         "https://www.wheresthematch.com/Football/Inter-Milan.asp"
     ]
-
+ 
     for url in pagine_squadra:
         try:
-            resp = HTTP_SESSION.get(url, headers=WEB_SCRAPE_HEADERS, timeout=11)
+            resp = _get_web(url)
             if resp.status_code != 200 or not resp.text:
-                _log_una_volta(f"web_http:{url}:{data_str}:{resp.status_code}", f"   ⚠️ Pagina Squadra ({url}): HTTP {resp.status_code}")
+                _log_una_volta(f"web_http:{url}:{resp.status_code}", f"   ⚠️ Pagina Squadra ({url}): HTTP {resp.status_code}")
                 continue
-
+ 
             soup = BeautifulSoup(resp.text, "html.parser")
             for blocco in soup.find_all(["tr", "li", "article"]):
                 testo_blocco = normalizza_testo(blocco.get_text(" ", strip=True))
@@ -1319,66 +1452,66 @@ def cerca_canali_pagine_squadra_inter(home_team, away_team, data_partita):
                     continue
                 if av_regexes and not any(arx.search(testo_blocco) for arx in av_regexes):
                     continue
-
+ 
                 for c in _estrai_emittenti_da_contenitore(blocco, av_parole):
                     if c not in canali_trovati:
                         _log(f"   ✅ CANALE AGGIUNTO da Pagina Squadra ({url}): {c} [{data_str}]")
                         canali_trovati.append(c)
         except Exception as e:
             _log_una_volta(f"web_exc:{url}:{data_str}", f"   ⚠️ Pagina Squadra ({url}): timeout/errore ({type(e).__name__})")
-
+ 
     return canali_trovati
-
-
+ 
+ 
 def cerca_canali_live_footballontv(home_team, away_team, data_partita):
     canali_trovati = []
     av_parole = _parole_avversario_match(home_team, away_team)
     av_regexes = [re.compile(rf'\b{re.escape(ap)}\b') for ap in av_parole]
-
+ 
     try:
         dt_obj = data_partita if isinstance(data_partita, datetime) else datetime.now(timezone.utc)
         anchor = dt_obj.strftime("%Y%b%d")
         base_url = "https://www.live-footballontv.com/live-italian-football-on-tv.html"
-
+ 
         for url in (f"{base_url}#{anchor}", base_url):
-            resp = HTTP_SESSION.get(url, headers=WEB_SCRAPE_HEADERS, timeout=11)
+            resp = _get_web(url)
             if resp.status_code != 200 or not resp.text:
                 _log_una_volta(f"lfot_http:{anchor}:{resp.status_code}", f"   ⚠️ Live-FootballOnTV: HTTP {resp.status_code}")
                 continue
-
+ 
             soup = BeautifulSoup(resp.text, "html.parser")
             target_container = soup.find(id=anchor) or soup.find("a", attrs={"name": anchor}) or soup
-
+ 
             for blocco in target_container.find_all(["tr", "li", "article", "p"]):
                 testo_blocco = normalizza_testo(blocco.get_text(" ", strip=True))
                 if "inter" not in testo_blocco or len(testo_blocco) > 900:
                     continue
                 if av_regexes and not any(arx.search(testo_blocco) for arx in av_regexes):
                     continue
-
+ 
                 for c in _estrai_emittenti_da_contenitore(blocco, av_parole):
                     if c not in canali_trovati:
                         _log(f"   ✅ CANALE AGGIUNTO da Live-FootballOnTV: {c}")
                         canali_trovati.append(c)
-
+ 
             if canali_trovati:
                 break
     except Exception as e:
         _log_una_volta(f"lfot_exc:{data_partita}", f"   ⚠️ Live-FootballOnTV: timeout/errore ({type(e).__name__})")
-
+ 
     return canali_trovati
-
-
+ 
+ 
 def cerca_canali_oddalerts(home_team, away_team, data_partita):
     canali_trovati = []
     av_parole = _parole_avversario_match(home_team, away_team)
     av_regexes = [re.compile(rf'\b{re.escape(ap)}\b') for ap in av_parole]
     dt_obj = data_partita if isinstance(data_partita, datetime) else datetime.now(timezone.utc)
     data_iso = dt_obj.strftime("%Y-%m-%d")
-
+ 
     chiave_sole = _chiave_match_sole(f"{home_team} vs {away_team}", dt_obj)
     CANALI_SOLE_ODDALERTS_PER_MATCH.setdefault(chiave_sole, set())
-
+ 
     def _aggiungi_se_in_liste(cand):
         if _is_rumore_ui_web(cand):
             return
@@ -1388,21 +1521,21 @@ def cerca_canali_oddalerts(home_team, away_team, data_partita):
         if c_pulito not in canali_trovati:
             canali_trovati.append(c_pulito)
         CANALI_SOLE_ODDALERTS_PER_MATCH[chiave_sole].add(c_pulito)
-
+ 
     pagine_indice = [
         f"https://www.oddalerts.com/livescores?date={data_iso}",
         "https://www.oddalerts.com/livescores",
         "https://www.oddalerts.com/tv-guide/italy"
     ]
     link_match_trovati = []
-
+ 
     try:
         for idx_url in pagine_indice:
-            resp = HTTP_SESSION.get(idx_url, headers=WEB_SCRAPE_HEADERS, timeout=11)
+            resp = _get_web(idx_url)
             if resp.status_code != 200 or not resp.text:
                 _log_una_volta(f"oa_http:{idx_url}:{resp.status_code}", f"   ⚠️ OddAlerts ({idx_url}): HTTP {resp.status_code}")
                 continue
-
+ 
             soup = BeautifulSoup(resp.text, "html.parser")
             for a_tag in soup.find_all("a", href=True):
                 href = a_tag["href"].strip()
@@ -1415,60 +1548,57 @@ def cerca_canali_oddalerts(home_team, away_team, data_partita):
                         full_url = urljoin("https://www.oddalerts.com", href)
                         if full_url not in link_match_trovati:
                             link_match_trovati.append(full_url)
-
+ 
             if "/tv-guide/" in idx_url:
                 for blocco in soup.find_all(["tr", "li", "article"]):
                     testo_blocco = normalizza_testo(blocco.get_text(" ", strip=True))
                     if "inter" in testo_blocco and len(testo_blocco) < 700 and (not av_regexes or any(arx.search(testo_blocco) for arx in av_regexes)):
                         for c in _estrai_emittenti_da_contenitore(blocco, av_parole):
                             _aggiungi_se_in_liste(c)
-
+ 
             if link_match_trovati:
                 break
-
+ 
         for match_url in link_match_trovati[:2]:
-            resp_m = HTTP_SESSION.get(match_url, headers=WEB_SCRAPE_HEADERS, timeout=11)
+            resp_m = _get_web(match_url)
             if resp_m.status_code != 200 or not resp_m.text:
                 continue
-
+ 
             soup_m = BeautifulSoup(resp_m.text, "html.parser")
             for sez in soup_m.find_all(["section", "div", "table", "ul"]):
                 txt_sez = normalizza_testo(sez.get_text(" ", strip=True))
                 if len(txt_sez) < 1600 and any(k in txt_sez for k in ("tv channel", "where to watch", "broadcast", "live stream", "canali", "tv guide")):
                     for c in _estrai_emittenti_da_contenitore(sez, av_parole):
                         _aggiungi_se_in_liste(c)
-
+ 
         for c in canali_trovati:
             _log(f"   ✅ CANALE AGGIUNTO da OddAlerts (presente in liste IPTV): {c}")
     except Exception as e:
         _log_una_volta(f"oa_exc:{data_iso}", f"   ⚠️ OddAlerts: timeout/errore ({type(e).__name__})")
-
+ 
     return canali_trovati
-
-
+ 
+ 
 # ==========================================
-# CONTROLLO MIRATO UNIVERSALE CON FILTRO ORARIO (±6 ORE) E REPLICHE
+# CONTROLLO MIRATO EPG.PW (VECCHIA VERSIONE, NON PIU' CHIAMATA)
+# Il passaggio generale (cerca_canali_per_partita_ottimizzato) legge gia' tutti i programmi
+# epg.pw scaricati da scarica_epg_mirato_per_data: questa funzione rifaceva lo stesso lavoro.
 # ==========================================
 _COPPE_KEYWORDS = ("champions", "ucl", "serie a", "серия а", "coppa italia", "supercoppa")
-TOLLERANZA_ORARIA_SECONDI = 21600  # ±6 ore
-
-
+ 
+ 
 def _controlla_singolo_canale_mirato(args):
     data_str, ch_id, ch_name, inter_regexes, av_regexes, match_ora_utc, force_retry = args
     ch_id_str = str(ch_id)
     ch_name_norm = normalizza_nome_canale(ch_name)
     if is_blacklisted(ch_name_norm):
         return []
-
+ 
     xml_bytes = _ottieni_xml_epg_pw(ch_id_str, data_str, timeout=15, force_retry=force_retry)
     if not xml_bytes:
         return []
-
+ 
     trovati = []
-    diag_attivo = ch_id_str in CANALI_DIAG_DETTAGLIO_IDS
-    esempi_titoli = []
-    candidati_inter_o_coppa = 0
-
     try:
         progs = analizza_epg_stream(
             xml_bytes,
@@ -1478,51 +1608,27 @@ def _controlla_singolo_canale_mirato(args):
         for p in progs:
             title = p['title']
             title_lower = title.lower()
-            if diag_attivo and len(esempi_titoli) < 4:
-                esempi_titoli.append(f"{p.get('start')}:{title}")
-
             if any(pe in title_lower for pe in PAROLE_ESCLUSE_REPLICHE):
                 continue
-
+ 
             prog_start = _parsa_start_epg_utc(p['start']) if p.get('start') else None
-            diff_sec = abs((prog_start - match_ora_utc).total_seconds()) if (match_ora_utc and prog_start) else None
-
+            if match_ora_utc and p.get('start'):
+                if not _start_in_finestra_match(prog_start, match_ora_utc):
+                    continue
+ 
             contiene_inter = any(rx.search(title) for rx in inter_regexes)
             contiene_avversario = any(rx.search(title) for rx in av_regexes) if av_regexes else False
             ha_coppa = any(coppa in title for coppa in _COPPE_KEYWORDS)
-
-            if diag_attivo and (contiene_inter or contiene_avversario or ha_coppa):
-                candidati_inter_o_coppa += 1
-                _log_una_volta(
-                    f"dbg_id:{ch_id_str}:{data_str}:{title}:{p.get('start')}:{match_ora_utc}",
-                    f"   🔎 DIAG {ch_id_str} ({data_str}): title='{title}' | raw_start='{p.get('start')}' | prog_utc={prog_start} | match_utc={match_ora_utc} | diff_s={diff_sec} (max={TOLLERANZA_ORARIA_SECONDI}) | inter={contiene_inter} | avv={contiene_avversario} | coppa={ha_coppa}"
-                )
-
-            if match_ora_utc and p.get('start'):
-                if not prog_start or diff_sec > TOLLERANZA_ORARIA_SECONDI:
-                    if diag_attivo and contiene_inter:
-                        _log_una_volta(
-                            f"dbg_skip_time:{ch_id_str}:{data_str}:{title}:{p.get('start')}",
-                            f"   ⏭️ DIAG {ch_id_str} ({data_str}): scartato da filtro orario title='{title}' diff_s={diff_sec}"
-                        )
-                    continue
-
+ 
             if contiene_inter and (contiene_avversario or ha_coppa):
                 c_pulito = pulisci_etichetta_canale(ch_name_norm)
                 if c_pulito and not is_blacklisted(c_pulito) and all(item[0] != c_pulito for item in trovati):
                     trovati.append((c_pulito, title, ch_id_str))
-
-        if diag_attivo and candidati_inter_o_coppa == 0:
-            _log_una_volta(
-                f"dbg_empty:{ch_id_str}:{data_str}:{match_ora_utc}",
-                f"   🔎 DIAG {ch_id_str} ({data_str}, match_utc={match_ora_utc}): {len(progs)} prog letti, 0 match inter/avv/coppa | esempi={esempi_titoli}"
-            )
-    except Exception as e:
-        if diag_attivo:
-            _log_una_volta(f"dbg_err:{ch_id_str}:{data_str}:{type(e).__name__}", f"   ⚠️ DIAG {ch_id_str} ({data_str}): errore {type(e).__name__}: {e}")
+    except Exception:
+        pass
     return trovati
-
-
+ 
+ 
 def controllo_mirato_epg_pw(date_str_list, home_team, away_team, match_ora_utc=None):
     canali_trovati_extra = []
     inter_keywords = ["inter", "internazionale", "интер", "ιντερ"]
@@ -1531,7 +1637,7 @@ def controllo_mirato_epg_pw(date_str_list, home_team, away_team, match_ora_utc=N
     av_parole = [p for p in av_norm.split() if len(p) > 2 and p not in inter_keywords]
     av_regexes = [re.compile(rf'\b{re.escape(ap)}\b') for ap in av_parole]
     date_ordinate = sorted(set(date_str_list))
-
+ 
     tasks = [
         (data_str, ch_id, ch_name, inter_regexes, av_regexes, match_ora_utc, False)
         for data_str in date_ordinate
@@ -1539,7 +1645,7 @@ def controllo_mirato_epg_pw(date_str_list, home_team, away_team, match_ora_utc=N
     ]
     if not tasks:
         return canali_trovati_extra
-
+ 
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = [executor.submit(_controlla_singolo_canale_mirato, t) for t in tasks]
         for future in as_completed(futures):
@@ -1547,10 +1653,10 @@ def controllo_mirato_epg_pw(date_str_list, home_team, away_team, match_ora_utc=N
                 if c_pulito not in canali_trovati_extra:
                     _log(f"   ✅ CANALE AGGIUNTO: {c_pulito} (grazie a '{title}' | Fonte: EPG.PW ID {ch_id})")
                     canali_trovati_extra.append(c_pulito)
-
+ 
     return canali_trovati_extra
-
-
+ 
+ 
 # ==========================================
 # INTEGRAZIONE THESPORTSDB V1
 # ==========================================
@@ -1564,7 +1670,7 @@ def cerca_canali_thesportsdb(home_team, away_team, data_partita):
             events = (response.json() or {}).get('events') or []
             h_low = home_team.lower()
             a_low = away_team.lower()
-
+ 
             for ev in events:
                 h_ev = (ev.get('strHomeTeam') or '').lower()
                 a_ev = (ev.get('strAwayTeam') or '').lower()
@@ -1585,25 +1691,31 @@ def cerca_canali_thesportsdb(home_team, away_team, data_partita):
                                     canali_tsdb.append(nome_canale)
     except Exception as e:
         _log(f"Errore integrazione TheSportsDB: {e}")
-
+ 
     return canali_tsdb
-
-
-def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team):
+ 
+ 
+# ==========================================
+# RICERCA CANALI NEI PROGRAMMI EPG (PASSAGGIO GENERALE)
+# ==========================================
+def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team, competizione=""):
     canali_trovati = []
     if not PROGRAMMI_EPG:
         return canali_trovati
-
+ 
     h_norm = normalizza_testo(home_team)
     inter_keywords = ["inter", "internazionale", "интер"]
     inter_regexes = [re.compile(rf'\b{k}\b') for k in inter_keywords]
     parole_da_ignorare = {"ssc", "fc", "ac", "as", "calcio", "cd", "sad", "cf", "s.p.a."}
-
+ 
     avversario_full = away_team if ("inter" in h_norm or "интер" in h_norm) else home_team
     av_norm = normalizza_testo(avversario_full)
     av_parole = [p for p in av_norm.split() if p not in parole_da_ignorare and not p.isdigit() and p not in inter_keywords]
     av_regexes = [re.compile(rf'\b{re.escape(ap)}\b') for ap in av_parole]
-
+ 
+    # Ripiego (se l'avversario e' scritto in modo diverso, es. "Genua"): vale solo per la competizione di QUESTA partita.
+    kw_comp = _keywords_competizione(competizione)
+ 
     tutti_i_validi = (
         TUTTI_I_CANALI_BLU
         .union(TUTTI_I_CANALI_NERI)
@@ -1617,49 +1729,48 @@ def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team):
             norm_nc = normalizza_testo(nc)
             if norm_nc:
                 validi_precalc.append((nc, norm_nc))
-
+ 
     for prog in PROGRAMMI_EPG:
         ch_id = str(prog['channel'])
         ch_name = normalizza_nome_canale(prog.get('channel_name', ch_id))
         source_epg = prog.get('source', 'EPG Generale')
-
+ 
         if is_blacklisted(ch_name):
             continue
-
+ 
         title = prog['title']
         title_lower = title.lower()
-        if any(pe in title_lower for pe in PAROLE_ESCLUSE_REPLICHE):
+        if any(pe in title_lower for pe in PAROLE_ESCLUSE_REPLICHE) or any(pe in title_lower for pe in PAROLE_ESCLUSE_EXTRA):
             continue
-
-        contiene_inter = any(rx.search(title) for rx in inter_regexes)
-        contiene_avversario = any(rx.search(title) for rx in av_regexes) if av_regexes else False
-        match_trovato = contiene_inter and (
-            contiene_avversario
-            or any(coppa in title for coppa in ("champions", "ucl", "serie a", "серия а", "coppa italia", "supercoppa", "liga"))
-        )
-
-        if not match_trovato:
+ 
+        if not any(rx.search(title) for rx in inter_regexes):
             continue
-
+ 
         start_str = prog['start']
         if not start_str:
             continue
-
+ 
         prog_start = _parsa_start_epg_utc(start_str)
-        if not prog_start:
+        if not _start_in_finestra_match(prog_start, date_utc):
             continue
-        if abs((prog_start - date_utc).total_seconds()) > TOLLERANZA_ORARIA_SECONDI:
+ 
+        if _ha_stagione_passata(title, date_utc):
             continue
-
+ 
+        contiene_avversario = any(rx.search(title) for rx in av_regexes) if av_regexes else False
+        match_trovato = contiene_avversario or (bool(kw_comp) and any(k in title for k in kw_comp))
+        if not match_trovato:
+            continue
+ 
         _log_una_volta(
             f"epg_match:{date_utc.strftime('%Y-%m-%d')}:{ch_id}:{ch_name}:{start_str}:{source_epg}:{title}",
             f"   🔎 EPG MATCH [{date_utc.strftime('%Y-%m-%d')}]: channel_id='{ch_id}' | channel_name='{ch_name}' | start='{start_str}' | title='{title}' | source='{source_epg}'"
         )
-
+ 
         desc_norm = prog.get('desc', '')
         c_uff = None
         ch_name_lower = ch_name.lower()
-
+ 
         if "5sport" in ch_name_lower or "sport 5" in ch_name_lower or "ספורט 5" in ch_name or ch_id == "5Sport.il":
             c_uff = "5Sport"
         elif "qazsport" in ch_name_lower or ch_id == "QazSport.kz":
@@ -1672,30 +1783,32 @@ def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team):
             c_uff = normalizza_nome_canale(TUTTI_I_TARGET_PW[ch_id])
         elif ch_name and not ch_name.isdigit():
             c_uff = normalizza_nome_canale(ch_name)
-
+ 
         if c_uff:
             c_pulito = pulisci_etichetta_canale(c_uff)
             if c_pulito and c_pulito not in canali_trovati and not is_blacklisted(c_pulito):
                 _log(f"   ✅ CANALE AGGIUNTO (Generale): {c_pulito} (Match '{title}' trovato su EPG | Fonte: {source_epg})")
                 canali_trovati.append(c_pulito)
-
+ 
+        # Mapping con le liste IPTV: solo corrispondenza esatta (prima bastava una sottostringa e comparivano
+        # nomi generici come "Sport" o "Šport" solo perche' contenuti in "Polsat Sport Premium 2").
         norm_ch = normalizza_testo(ch_name)
         for nc, norm_nc in validi_precalc:
-            if norm_nc == norm_ch or (len(norm_nc) > 2 and (norm_nc in norm_ch or norm_ch in norm_nc)):
+            if norm_nc and norm_nc == norm_ch:
                 nc_pulito = pulisci_etichetta_canale(nc)
                 if nc_pulito and nc_pulito not in canali_trovati and not is_blacklisted(nc_pulito):
                     _log(f"   ✅ CANALE AGGIUNTO (Mapping Lista): {nc_pulito} (Match '{title}' | Fonte: {source_epg})")
                     canali_trovati.append(nc_pulito)
-
+ 
     return canali_trovati
-
-
+ 
+ 
 def _arricchisci_canali_partita(p, date_str_list):
     _log(f"\n🔍 Elaborazione match: {p['name']} ({p['ora_utc']})")
-    canali_reali = cerca_canali_per_partita_ottimizzato(p['ora_utc'], p['home'], p['away'])
-
+    canali_reali = cerca_canali_per_partita_ottimizzato(p['ora_utc'], p['home'], p['away'], p.get('competizione', ''))
+ 
+    # controllo_mirato_epg_pw non e' piu' chiamato: i programmi epg.pw sono gia' in PROGRAMMI_EPG
     fonti_extra = [
-        controllo_mirato_epg_pw(date_str_list, p['home'], p['away'], p['ora_utc']),
         cerca_canali_thesportsdb(p['home'], p['away'], p['ora_utc']),
         cerca_canali_pagine_squadra_inter(p['home'], p['away'], p['ora_utc']),
         cerca_canali_live_footballontv(p['home'], p['away'], p['ora_utc']),
@@ -1705,51 +1818,58 @@ def _arricchisci_canali_partita(p, date_str_list):
         for c in lista_canali:
             if c not in canali_reali:
                 canali_reali.append(c)
-
+ 
     if not canali_reali:
         canali_reali = ["In attesa di programmazione ufficiale ⏳"]
-
+ 
     return {
         'ora_utc': p['ora_utc'],
         'name': p['name'],
         'competizione': p['competizione'],
         'canali': canali_reali
     }
-
-
+ 
+ 
 def fetch_next_matches():
     all_matches = []
     url = f"https://api.football-data.org/v4/teams/{TEAM_ID}/matches?status=SCHEDULED,TIMED"
-
+ 
     try:
-        response = HTTP_SESSION.get(url, headers=HEADERS, timeout=12)
-        data = response.json()
-
+        # football-data e' una fonte a se': se fallisce si continua comunque con FotMob
+        try:
+            response = HTTP_SESSION.get(url, headers=HEADERS_FD, timeout=12)
+            data = response.json()
+            if not isinstance(data, dict):
+                data = {}
+        except Exception as e:
+            _log(f"Errore API football-data ({type(e).__name__}): si continua con FotMob.")
+            data = {}
+ 
         partite_da_analizzare = []
         adesso = datetime.now(timezone.utc)
-
+ 
         for match in data.get('matches', []):
             if match.get('competition', {}).get('code') not in COMPETITIONS:
                 continue
-
+ 
             comp_name = match.get('competition', {}).get('name', 'Competizione')
             if "youth" in comp_name.lower() or "u19" in comp_name.lower():
                 continue
-
+ 
             date_str = match.get('utcDate')
             if not date_str:
                 continue
-
+ 
             date_utc = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
             if date_utc.date() < adesso.date():
                 continue
-
+ 
             if _is_doppione_partita(date_utc, partite_da_analizzare):
                 continue
-
+ 
             home = pulisci_nome(match.get('homeTeam', {}).get('name', 'Casa'))
             away = pulisci_nome(match.get('awayTeam', {}).get('name', 'Ospite'))
-
+ 
             partite_da_analizzare.append({
                 'ora_utc': date_utc,
                 'name': f"{home} vs {away}",
@@ -1757,39 +1877,45 @@ def fetch_next_matches():
                 'home': home,
                 'away': away
             })
-
+ 
         extra_fotmob = recupera_partite_da_fotmob(URL_CALENDARIO_FOTMOB, partite_da_analizzare)
         partite_da_analizzare.extend(extra_fotmob)
-
+ 
         partite_da_analizzare.sort(key=lambda x: x['ora_utc'])
-        partite_da_analizzare = partite_da_analizzare[:6]
-
+        partite_da_analizzare = partite_da_analizzare[:NUM_PARTITE]
+ 
         if partite_da_analizzare:
+            # Finestre orarie usate dal filtro precoce in analizza_epg_stream
+            FINESTRE_MATCH[:] = [
+                (p['ora_utc'] - FINESTRA_PRIMA, p['ora_utc'] + FINESTRA_DOPO)
+                for p in partite_da_analizzare
+            ]
+ 
             date_da_scaricare = {datetime.now(timezone.utc).strftime('%Y%m%d')}
             for p in partite_da_analizzare:
                 date_da_scaricare.add(p['ora_utc'].strftime('%Y%m%d'))
-
+ 
             scarica_tutti_gli_epg(list(date_da_scaricare))
             date_list_sorted = sorted(date_da_scaricare)
-
+ 
             for p in partite_da_analizzare:
                 all_matches.append(_arricchisci_canali_partita(p, date_list_sorted))
-
+ 
     except Exception as e:
         _log(f"Errore API partite: {e}")
-
+ 
     return all_matches
-
-
+ 
+ 
 def _formatta_canale_per_gruppo(c, canali_sole_set):
     if _is_rumore_ui_web(c):
         return None, None
     c_pulito = pulisci_etichetta_canale(c)
     if not c_pulito or is_blacklisted(c_pulito) or _is_rumore_ui_web(c_pulito):
         return None, None
-
+ 
     c_lower = c_pulito.lower()
-
+ 
     if "5sport" in c_lower or "sport 5" in c_lower:
         c_pulito = "5Sport"
     elif "qazsport" in c_lower:
@@ -1798,7 +1924,7 @@ def _formatta_canale_per_gruppo(c, canali_sole_set):
         c_pulito = "Okko Futbol" if ("football" in c_lower or "футбол" in c_lower or "prajm" in c_lower) else "Okko Sport"
     elif is_prime_video_channel(c_pulito):
         c_pulito = "Prime Video"
-
+ 
     if "In attesa" in c_pulito:
         return "arancione", f"⏳ {c_pulito}"
     if _is_eleven_sports_portugal(c_pulito):
@@ -1832,12 +1958,12 @@ def _formatta_canale_per_gruppo(c, canali_sole_set):
     if c_pulito in canali_sole_set or c in canali_sole_set:
         return "sole", f"☀️ {c_pulito}"
     return "arancione", f"🟠 {c_pulito}"
-
-
+ 
+ 
 def _raggruppa_canali_match(p, fallback_vuoto):
     chiave_sole = _chiave_match_sole(p['name'], p['ora_utc'])
     canali_sole_set = CANALI_SOLE_ODDALERTS_PER_MATCH.get(chiave_sole, set())
-
+ 
     gruppi = {
         "tv": [],
         "stelle": [],
@@ -1848,12 +1974,12 @@ def _raggruppa_canali_match(p, fallback_vuoto):
         "sole": [],
         "arancione": []
     }
-
+ 
     for c in p['canali']:
         gruppo, nome_formattato = _formatta_canale_per_gruppo(c, canali_sole_set)
         if gruppo and nome_formattato and nome_formattato not in gruppi[gruppo]:
             gruppi[gruppo].append(nome_formattato)
-
+ 
     righe_ordinate = (
         gruppi["tv"]
         + gruppi["stelle"]
@@ -1865,8 +1991,8 @@ def _raggruppa_canali_match(p, fallback_vuoto):
         + gruppi["arancione"]
     )
     return righe_ordinate if righe_ordinate else [fallback_vuoto]
-
-
+ 
+ 
 def _scrivi_se_modificato(percorso, contenuto_bytes):
     if os.path.exists(percorso):
         with open(percorso, 'rb') as existing:
@@ -1876,38 +2002,46 @@ def _scrivi_se_modificato(percorso, contenuto_bytes):
     with open(percorso, 'wb') as f:
         f.write(contenuto_bytes)
     return True
-
-
+ 
+ 
+def _slug(testo):
+    return re.sub(r'[^a-z0-9]+', '-', normalizza_testo(testo)).strip('-')
+ 
+ 
 def generate_ics(matches):
     cal = Calendar()
     cal.add('prodid', '-//Calendario Inter V89 EPG//IT')
     cal.add('version', '2.0')
     cal.add('x-wr-calname', 'Inter TV Broadcasts')
-
+ 
     for p in matches:
         evento = Event()
+        # UID stabile (partita + data): i client calendario non duplicano gli eventi a ogni aggiornamento.
+        # DTSTAMP = orario della partita (stabile), cosi' il file non cambia se non cambiano i contenuti.
+        evento.add('uid', f"inter-{p['ora_utc'].strftime('%Y%m%d')}-{_slug(p['name'])}@inter-calendar-bot")
+        evento.add('dtstamp', p['ora_utc'])
         evento.add('summary', f"⚽ {p['name']}")
         evento.add('dtstart', p['ora_utc'])
         evento.add('dtend', p['ora_utc'] + timedelta(hours=2))
-
+ 
         righe_ordinate = _raggruppa_canali_match(p, "In attesa di programmazione ufficiale ⏳")
         canali_testo = "\n".join(righe_ordinate)
         evento.add('description', f"🏆 Competizione: {p['competizione']}\n\n📡 Canali TV:\n{canali_testo}")
         cal.add_component(evento)
-
+ 
     if _scrivi_se_modificato("inter_tv.ics", cal.to_ical()):
         _log("File ICS generato con successo e raggruppato per tipo.")
-
-
+ 
+ 
 def generate_html_palinsesto(matches):
     cards = []
     for p in matches:
         ora_italiana = p['ora_utc'].astimezone(ZoneInfo("Europe/Rome"))
         ora_locale = ora_italiana.strftime('%d/%m/%Y alle %H:%M')
-
+ 
         righe_ordinate = _raggruppa_canali_match(p, "⏳ In attesa di programmazione ufficiale")
         canali_str = "\n".join(righe_ordinate)
-
+ 
         cards.append(f"""
         <div class="match-card">
             <div class="match-title">⚽ {p['name']}</div>
@@ -1915,7 +2049,7 @@ def generate_html_palinsesto(matches):
             <div class="channels">{canali_str}</div>
         </div>
         """)
-
+ 
     html_content = f"""<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -1941,13 +2075,18 @@ def generate_html_palinsesto(matches):
 </body>
 </html>
 """
-
+ 
     if _scrivi_se_modificato("index.html", html_content.encode("utf-8")):
         _log("Pagina HTML generata con successo (index.html).")
-
-
+ 
+ 
 if __name__ == '__main__':
     carica_canali_esterni()
     matches = fetch_next_matches()
-    generate_ics(matches)
-    generate_html_palinsesto(matches)
+    if not matches:
+        # Evita di sovrascrivere inter_tv.ics e index.html con file vuoti se l'API non risponde.
+        _log("Nessuna partita recuperata: inter_tv.ics e index.html esistenti restano invariati.")
+    else:
+        generate_ics(matches)
+        generate_html_palinsesto(matches)
+ 
