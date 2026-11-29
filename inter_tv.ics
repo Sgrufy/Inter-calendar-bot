@@ -8,17 +8,12 @@ DTSTART:20261201T200000Z
 DTEND:20261201T220000Z
 DTSTAMP:20261201T200000Z
 UID:inter-20261201-inter-genoa@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Max S
- port 3\n📺 PL - Polsat Sport 1\n📺 Canale 5\n📺 Polsat Sport 1 HD PL
- \n📺 Polsat Sport HD\n📺 Polsat Sport\n⚫ Sport TV1\n🟡 inter TV\n
- 🟡 Canale 5 Ⓖ\n⚪ Arena Sport 4 HD\n⚪ ARENA SPORT 4\n🟠 ZA - Supe
- rSport Variety 4\n🟠 IT - Canale 5\n🟠 IT - Inter TV\n🟠 RS - Arena 
- Premium 2\n🟠 CA - fubo Sports Network\n🟠 HR - Arenasport 4\n🟠 MT 
- - Canale 5\n🟠 ME - Arena PREMIUM 2\n🟠 Cytavision Sports 4HD\n🟠 In
- ter TV\n🟠 Canale 5 HD\n🟠 SS Variety 4\n🟠 IT: INTER 24/7\n🟠 EN:
-  MBC Action\n🟠 Arena PREMIUM 2\n🟠 Arena Premium 2 HD\n🟠 SPORT TV1
-  HD\n🟠 PREMIER SPORTS UK\n🟠 МАТЧ! +0\n🟠 МАТЧ! Футбо
- л 1 HD 50\n🟠 Premier Sports 1
+DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Canal
+ e 5\n📺 Max Sport 3\n📺 Polsat Sport 1\n📺 Polsat Sport\n⭐ Astro F
+ ootball\n⚫ Sport TV1\n⚪ Arena Sport 4\n🟠 Arena Premium 2\n🟠 fubo
+  Sports Network\n🟠 Cytavision Sports 4HD\n🟠 MBC Action\n🟠 МАТ
+ Ч! +0\n🟠 МАТЧ! Футбол 1 50\n🟠 PREMIER SPORTS UK\n🟠 Pre
+ mier Sports 1
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Frosinone Calcio vs Inter
@@ -32,8 +27,7 @@ DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ Sport 1\n
  t\n☀️ Ziggo Sport 14 Netherlands\n☀️ Ziggo Sport 14\n☀️ Voyo\n
  ☀️ Sport 1 Israel\n☀️ TV2 Sport X Denmark\n☀️ TV2 Sport X\n☀
  ️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1\n☀️ Movistar Plus+\n
- ☀️ Orange Fútbol 3\n🟠 ZA - SuperSport Variety 2\n🟠 DK - TV 2 SP
- ORT X
+ ☀️ Orange Fútbol 3\n🟠 SuperSport Variety 2
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Borussia Dortmund vs Inter
