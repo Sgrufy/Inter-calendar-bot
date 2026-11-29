@@ -76,8 +76,19 @@ PAESI_STANDARD = [
     've', 'ec', 'bo', 'py', 'cr', 'pa', 'do', 'jm', 'pr', 'ng', 'ke', 'gh', 'ma', 'tn', 'dz', 'ly'
 ]
 
-# iptv-epg.org viene interrogato per tutti i paesi: se un file che oggi manca (404) torna disponibile, rientra da solo.
-PAESI_IPTV_EPG_ORG = list(PAESI_STANDARD)
+# iptv-epg.org: i paesi disponibili si leggono dalla pagina https://iptv-epg.org/guides a ogni run (nuovi paesi inclusi).
+# Ripiego (usato solo se la pagina non risponde): codici presenti sul sito al 29/11/2026. NB: il Regno Unito e' "gb" e la Grecia "gr".
+PAGINA_GUIDE_IPTV_EPG_ORG = "https://iptv-epg.org/guides"
+PAESI_IPTV_EPG_ORG_RIPIEGO = [
+    'al', 'ar', 'am', 'au', 'at', 'bs', 'by', 'be', 'bo', 'ba', 'br', 'bg', 'ca', 'cr', 'hr', 'cz', 'dk', 'do', 'sv',
+    'fi', 'fr', 'ge', 'de', 'gr', 'gt', 'hn', 'hk', 'hu', 'is', 'in', 'id', 'il', 'it', 'jm', 'lv', 'lt', 'lu', 'mk',
+    'my', 'mt', 'mx', 'me', 'nl', 'nz', 'ni', 'no', 'pa', 'py', 'pl', 'pt', 'ro', 'ru', 'rs', 'sg', 'za', 'es', 'se',
+    'ch', 'tw', 'th', 'tt', 'tr', 'gb', 'us', 've'
+]
+PAESI_IPTV_EPG_ORG = list(PAESI_IPTV_EPG_ORG_RIPIEGO)  # sostituita da carica_canali_esterni con l'elenco letto dal sito
+
+# free-epg.de usa i codici ISO: Grecia = gr, Regno Unito = gb
+FREE_EPG_CODICI = {'el': 'gr', 'uk': 'gb'}
 
 # Indici (elenchi file) letti dal sito a ogni run: i nomi dei file si aggiornano da soli se cambiano.
 PAGINA_INDICE_EPGSHARE = "https://epgshare01.online/epgshare01/"
@@ -827,6 +838,24 @@ def _carica_lista_singola(url, target_set):
         pass
 
 
+_RX_IPTV_EPG_ORG_FILE = re.compile(r'iptv-epg\.org/files/epg-([a-z]{2})\.xml')
+
+
+def _leggi_codici_iptv_epg_org():
+    """Codici paese disponibili su iptv-epg.org (dalla pagina Guides). Se la pagina non risponde: elenco di ripiego."""
+    try:
+        res = HTTP_SESSION.get(PAGINA_GUIDE_IPTV_EPG_ORG, headers=WEB_SCRAPE_HEADERS, timeout=12)
+        if res.status_code == 200 and res.text:
+            codici = sorted(set(_RX_IPTV_EPG_ORG_FILE.findall(res.text)))
+            if len(codici) >= 20:
+                _log(f"ℹ️ iptv-epg.org: {len(codici)} paesi letti dal sito.")
+                return codici
+        _log_una_volta("iptv_epg_org_ripiego", "   ⚠️ iptv-epg.org: elenco paesi non leggibile, uso l'elenco di ripiego.")
+    except Exception as e:
+        _log_una_volta("iptv_epg_org_exc", f"   ⚠️ iptv-epg.org: errore lettura elenco ({type(e).__name__}), uso il ripiego.")
+    return list(PAESI_IPTV_EPG_ORG_RIPIEGO)
+
+
 def _estrai_link_epg_da_pagina_html(url_pagina):
     trovati = []
     try:
@@ -891,22 +920,28 @@ def carica_canali_esterni():
         INFO_CANALI[extra_fixed] = {"id": extra_id}
         INFO_CANALI[normalizza_testo(extra_fixed)] = {"id": extra_id}
 
+    # open-epg.com: un file per paese, SENZA numeri (es. italy.xml.gz), come da elenco ufficiale
+    # https://www.open-epg.com/app/epgguide.php (105 file). Limite del sito: 20 download per file al giorno.
+    # I nomi dopo "taiwan" (ordine alfabetico) non erano visibili nell'elenco: sono quelli piu' probabili.
     open_epg_mappatura = {
-        'it': 'italy1', 'fr': 'france', 'es': 'spain', 'pt': 'portugal', 'pl': 'poland',
-        'us': 'usa', 'ca': 'canada', 'ar': 'argentina', 'za': 'southafrica', 'ae': 'uae',
-        'sa': 'saudiarabia', 'eg': 'egypt', 'at': 'austria', 'ch': 'switzerland',
-        'de': 'germany', 'be': 'belgium', 'nl': 'netherlands',
-        'cz': 'czech', 'sk': 'slovakia', 'hr': 'bosnia', 'ba': 'bosnia', 'rs': 'serbia',
-        'me': 'montenegro', 'mk': 'macedonia', 'si': 'slovenia', 'hu': 'hungary',
-        'ro': 'romania', 'bg': 'bulgaria1', 'by': 'belarus', 'al': 'albania', 'tr': 'turkey',
-        'ru': 'russia', 'ua': 'ukraine', 'el': 'greece', 'cy': 'cyprus', 'ge': 'georgia',
-        'kz': 'kazakhstan', 'lt': 'lithuania', 'lv': 'latvia', 'ee': 'estonia',
-        'ie': 'ireland', 'my': 'malaysia1', 'sg': 'singapore', 'th': 'thailand',
-        'vn': 'vietnam', 'ph': 'philippines', 'hk': 'hongkong', 'tw': 'taiwan',
-        'jp': 'japan', 'kr': 'southkorea', 'in': 'india', 'au': 'australia', 'nz': 'newzealand',
-        'uk': 'uk', 'gb': 'uk', 'mt': 'malta', 'il': 'israel',
-        'dk': 'denmark', 'se': 'sweden', 'no': 'norway', 'fi': 'finland', 'id': 'indonesia',
-        'br': 'brazil', 'mx': 'mexico', 'co': 'colombia', 'cl': 'chile', 'pe': 'peru', 'uy': 'uruguay'
+        'al': 'albania', 'ar': 'argentina', 'au': 'australia', 'at': 'austria', 'be': 'belgium', 'bo': 'bolivia',
+        'ba': 'bosnia', 'br': 'brazil', 'bg': 'bulgaria', 'ca': 'canada', 'cl': 'chile', 'cn': 'china',
+        'co': 'colombia', 'cr': 'costarica', 'hr': 'croatia', 'cy': 'cyprus', 'cz': 'czech', 'dk': 'denmark',
+        'do': 'dominican', 'ec': 'ecuador', 'eg': 'egypt', 'ee': 'estonia', 'fi': 'finland', 'fr': 'france',
+        'ge': 'georgia', 'de': 'germany', 'gh': 'ghana', 'el': 'greece', 'hk': 'hongkong', 'hu': 'hungary',
+        'is': 'iceland', 'in': 'india', 'id': 'indonesia', 'ie': 'ireland', 'il': 'israel', 'it': 'italy',
+        'jm': 'jamaica', 'jp': 'japan', 'ke': 'kenya', 'kr': 'korea', 'lv': 'latvia', 'lt': 'lithuania',
+        'lu': 'luxembourg', 'mk': 'macedonia', 'my': 'malaysia', 'mt': 'malta', 'mx': 'mexico', 'md': 'moldova',
+        'me': 'montenegro', 'ma': 'morocco', 'nl': 'netherlands', 'nz': 'newzealand', 'ng': 'nigeria',
+        'no': 'norway', 'pk': 'pakistan', 'pa': 'panama', 'py': 'paraguay', 'pe': 'peru', 'ph': 'philippines',
+        'pl': 'poland', 'pt': 'portugal', 'pr': 'puertorico', 'qa': 'qatar', 'ro': 'romania', 'ru': 'russia',
+        'sa': 'saudiarabia', 'rs': 'serbia', 'sg': 'singapore', 'sk': 'slovakia', 'si': 'slovenia',
+        'za': 'southafrica', 'es': 'spain', 'se': 'sweden', 'ch': 'switzerland', 'tw': 'taiwan',
+        # nomi non visibili nell'elenco (troncato): probabili
+        'th': 'thailand', 'tr': 'turkey', 'ua': 'ukraine', 'ae': 'uae', 'uy': 'uruguay', 've': 'venezuela',
+        'vn': 'vietnam',
+        # Regno Unito e Stati Uniti: nomi indicati da test del 22/09/2026 (unitedkingdom, unitedstates1..)
+        'uk': 'unitedkingdom', 'gb': 'unitedkingdom', 'us': ('unitedstates', 'unitedstates1')
     }
     globetv_mappatura = {
         'it': 'Italy', 'fr': 'France', 'es': 'Spain', 'pt': 'Portugal', 'pl': 'Poland',
@@ -914,6 +949,8 @@ def carica_canali_esterni():
         'tr': 'Turkey', 'ru': 'Russia', 'ua': 'Ukraine', 'el': 'Greece', 'uk': 'Uk', 'gb': 'Uk',
         'br': 'Brazil'
     }
+
+    PAESI_IPTV_EPG_ORG[:] = _leggi_codici_iptv_epg_org()
 
     # --- Indici delle sorgenti: elenchi di file letti dal sito (si aggiornano da soli se cambiano i nomi) ---
     link_indici = {}
@@ -930,14 +967,16 @@ def carica_canali_esterni():
     # NB: iptv-epg.org NON e' qui: viene gia' scaricato da scarica_e_processa_paese (evita il doppio download)
     for p in PAESI_STANDARD:
         URLS_EPG_DINAMICI.add(f"https://iptv-org.github.io/iptv/countries/{p}.m3u")
-        URLS_EPG_DINAMICI.add(f"https://free-epg.de/api/epg/{p}.xml.gz")
+        URLS_EPG_DINAMICI.add(f"https://free-epg.de/api/epg/{FREE_EPG_CODICI.get(p, p)}.xml.gz")
         if not usa_indice_epg_lat:
             URLS_EPG_DINAMICI.add(f"https://epg.lat/files/{EPG_LAT_NOMI_FILE.get(p, p)}.xml.gz")
         if not usa_indice_epgshare:
             nome_file_epgshare = EPGSHARE_NOMI_FILE.get(p, f"{p.upper()}1")
             URLS_EPG_DINAMICI.add(f"https://epgshare01.online/epgshare01/epg_ripper_{nome_file_epgshare}.xml.gz")
         if p in open_epg_mappatura:
-            URLS_EPG_DINAMICI.add(f"https://www.open-epg.com/files/{open_epg_mappatura[p]}.xml.gz")
+            nomi_open = open_epg_mappatura[p]
+            for nome_open in ((nomi_open,) if isinstance(nomi_open, str) else nomi_open):
+                URLS_EPG_DINAMICI.add(f"https://www.open-epg.com/files/{nome_open}.xml.gz")
 
     if not usa_indice_epgshare:
         for nome_file in EPGSHARE_FILE_EXTRA:
