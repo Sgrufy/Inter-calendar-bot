@@ -10,17 +10,17 @@ DTSTAMP:20261201T200000Z
 UID:inter-20261201-inter-genoa@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Canal
  e 5\n📺 Max Sport 3\n📺 Polsat Sport 1\n📺 Polsat Sport\n⭐ Astro F
- ootball\n⭐ Sport\n⭐ Sport+ Qazaqstan\n🔵 Arena Sport 1\n🔵 Arena S
- port 2\n⚫ Sport TV1\n🟡 Qazaqstan\n⚪ Arena Sport 4\n🟠 BH - Arena 
- Sport Premium 2\n🟠 Cytavision Sports 4\n🟠 fubo Sports Network\n🟠 
- Arena Premium 2\n🟠 MBC Action Arabic\n🟠 Cytavision Sports4\n🟠 Cyt
- avision Sports4 CMAF\n🟠 Cytavision Sports4 Real Time\n🟠 PPV2 CMAF\n
- 🟠 PPV2 Real Time\n🟠 Sport1\n🟠 МАТЧ!\n🟠 МАТЧ! Футб
- ол 1\n🟠 Tring Sport 1\n🟠 Premier Sports 1\n🟠 Arena Sport Premiu
- m 2\n🟠 DSports\n🟠 MBC Action\n🟠 MBC Action English\n🟠 MTV Urhe
- ilu 1\n🟠 Primorska 11\n🟠 Ziggo Sport 2\n🟠 Матч! ТВ\n🟠 QA
- ZAQSTAN int\n🟠 Zee Cafe\n🟠 BOX Sport 3 Live\n🟠 Sport+\n🟠 Yes S
- port 3\n🟠 PREMIER SPORTS UK
+ ootball\n⭐ Sport+ Qazaqstan\n🔵 Arena Sport 1\n🔵 Arena Sport 2\n⚫
+  Sport TV1\n🟡 Qazaqstan\n⚪ SPORT TV 1\n⚪ ARENA SPORT 4\n🟠 BH - A
+ rena Sport Premium 2\n🟠 Cytavision Sports 4\n🟠 fubo Sports Network\n
+ 🟠 Arena Premium 2\n🟠 TRING SPORT 1\n🟠 Primorska 11\n🟠 MTV Urhe
+ ilu 1\n🟠 Ziggo Sport 2\n🟠 Premier Sports 1\n🟠 МАТЧ! Футб
+ ол 1\n🟠 Cytavision Sports4\n🟠 Cytavision Sports4 CMAF\n🟠 Cytavi
+ sion Sports4 Real Time\n🟠 PPV2 CMAF\n🟠 PPV2 Real Time\n🟠 BOX Spor
+ t 3 Live\n🟠 QAZAQSTAN Int\n🟠 Sport+\n🟠 Yes Sport 3\n🟠 Zee Cafe
+ \n🟠 MBC Action English\n🟠 Матч! ТВ\n🟠 Arena Sport Premium 2
+ \n🟠 MBC Action\n🟠 MBC Action Arabic\n🟠 DSports\n🟠 Sport1\n🟠
+  PREMIER SPORTS UK\n❓ МАТЧ!\n❓ Sport
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Frosinone Calcio vs Inter
@@ -48,7 +48,7 @@ DTEND:20261209T220000Z
 DTSTAMP:20261209T200000Z
 UID:inter-20261209-borussia-dortmund-vs-inter@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: UEFA Champions League\n\n📡 Canali TV:\n
- 🎬 Prime Video\n⭐ TNT Sports 5 HBO Max\n⭐ TNT Sports 5\n🟠 HBO Max
+ 🎬 Prime Video\n⭐ TNT Sports 5 HBO Max\n⭐ TNT Sports 5\n❓ HBO Max
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs Torino FC
