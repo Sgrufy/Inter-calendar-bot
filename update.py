@@ -113,10 +113,38 @@ PAROLE_ESCLUSE_EXTRA = (
     "pre match", "post match", "prematch", "postmatch", "pre game", "post game",
     "pregame", "postgame", "preview", "sintesi", "throwback",
     "resumen", "resumo", "sazetak", "zusammenfassung", "samenvatting", "ozet",
-    "radiocronaca", "radiocronache", "radio commentary", "radiocommentary"
+    "radiocronaca", "radiocronache", "radio commentary", "radiocommentary",
+    # repliche e differite in altre lingue
+    "replica", "differita", "repeat", "rerun", "reprise", "wiederholung", "herhaling", "repeticion", "повтор"
 )
 # Parole che vanno escluse solo se intere (es. "hl" = highlights; come sottostringa colpirebbe parole normali)
 _RX_ESCLUSE_PAROLA_INTERA = re.compile(r'\b(hl)\b')
+
+# Calcio femminile e squadre giovanili (Primavera, Under 23/21/19...): non sono la partita della prima squadra
+_RX_FEMMINILE_GIOVANILE = re.compile(
+    r'primavera|women|ladies|femmin|femenin|feminin|frauen|vrouwen|kobiet|женск|женщин|juniores'
+    r'|\bunder\s?(?:1[5-9]|2[0-3])\b|\bu\s?(?:1[5-9]|2[0-3])\b|\bzene\b|\bdonne\b'
+)
+
+# Programmi "di contorno" con il nome dell'Inter nel titolo (talk, magazine, notiziari...). Parole INTERE:
+# "serie" non c'e' di proposito, altrimenti colpirebbe "Serie A".
+_RX_CONTORNO = re.compile(
+    r'\b(?:talk|show|magazine|news|interview|intervista|documentary|documentario|documentaire|film|movie|tg|meteo|weather|'
+    r'journal|bulletin|edition|notiziario|informazione|cronaca|tribunal|court|process|processo|podcast|'
+    r'новости|wiadomosci|haber|deltio)\b'
+)
+
+
+def _titolo_da_escludere(title_norm):
+    """True se il titolo e' una replica/sintesi, calcio femminile/giovanile o un programma di contorno."""
+    t = (title_norm or "").lower()
+    return (
+        any(pe in t for pe in PAROLE_ESCLUSE_REPLICHE)
+        or any(pe in t for pe in PAROLE_ESCLUSE_EXTRA)
+        or bool(_RX_ESCLUSE_PAROLA_INTERA.search(t))
+        or bool(_RX_FEMMINILE_GIOVANILE.search(t))
+        or bool(_RX_CONTORNO.search(t))
+    )
 
 # ==========================================
 # BLACKLIST CANALI RIGOROSA
@@ -195,12 +223,18 @@ def _is_rumore_ui_web(testo):
     return any(rx.search(low) for rx in _REGEX_RUMORE_UI_ODDALERTS)
 
 
+# Canali del club (Inter TV, Inter 24/7): trasmettono radiocronache e repliche, non la diretta
+_RX_CANALI_CLUB = re.compile(r'\binter[\s._-]*(?:tv|24[\s._/-]*7|channel)\b')
+
+
 def is_blacklisted(nome_canale):
     if not nome_canale:
         return True
     low = " ".join(nome_canale.strip().lower().split())
     if any(w in low for w in CANALI_WHITELIST):
         return False
+    if _RX_CANALI_CLUB.search(low):
+        return True
     if len(low) < 2 or low in BLACKLIST_CANALI_LOWER or low in _RUMORE_UI_ODDALERTS_ESATTO:
         return True
     if any(rx.search(low) for rx in _REGEX_BLOCCATE_CANALI):
@@ -1129,13 +1163,12 @@ def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente
                     elif is_prime_video_channel(ch_lookup):
                         ch_lookup = "Prime Video"
 
-                    # FIX: le parole da scartare (es. "serie") eliminavano ogni titolo con "Serie A".
-                    # Se nel titolo c'e' Inter il filtro non si applica (repliche/sintesi sono escluse piu' avanti).
-                    ha_inter = bool(_RX_INTER_TITOLO.search(title_norm))
+                    # Titoli con Inter: si scartano repliche, sintesi, calcio femminile/giovanile e programmi di contorno
+                    # (parole intere; "serie" non e' piu' tra queste, quindi "Serie A" passa).
                     if (
                         title_text
                         and elem.get('start')
-                        and (ha_inter or not any(scarto in title_norm for scarto in _PAROLE_DA_SCARTARE_EPG))
+                        and not _titolo_da_escludere(title_norm)
                         and _programma_utile(title_norm, elem.get('start'))
                     ):
                         programmi_locali.append({
@@ -1438,7 +1471,7 @@ def recupera_partite_da_fotmob(url_fotmob, partite_esistenti):
                 continue
 
             summary_norm = normalizza_testo(summary_raw)
-            if any(pe in summary_norm for pe in PAROLE_ESCLUSE_REPLICHE):
+            if any(pe in summary_norm for pe in PAROLE_ESCLUSE_REPLICHE) or _RX_FEMMINILE_GIOVANILE.search(summary_norm):
                 continue
 
             dtstart_prop = component.get('dtstart')
@@ -1918,11 +1951,7 @@ def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team, competi
 
         title = prog['title']
         title_lower = title.lower()
-        if (
-            any(pe in title_lower for pe in PAROLE_ESCLUSE_REPLICHE)
-            or any(pe in title_lower for pe in PAROLE_ESCLUSE_EXTRA)
-            or _RX_ESCLUSE_PAROLA_INTERA.search(title_lower)
-        ):
+        if _titolo_da_escludere(title_lower):
             continue
 
         if not any(rx.search(title) for rx in inter_regexes):
@@ -2016,7 +2045,11 @@ def _prime_video_per_esclusiva(p, canali):
 
 def _arricchisci_canali_partita(p, date_str_list):
     _log(f"\n🔍 Elaborazione match: {p['name']} ({p['ora_utc']})")
-    canali_reali = cerca_canali_per_partita_ottimizzato(p['ora_utc'], p['home'], p['away'], p.get('competizione', ''))
+    canali_epg = cerca_canali_per_partita_ottimizzato(p['ora_utc'], p['home'], p['away'], p.get('competizione', ''))
+    canali_reali = list(canali_epg)
+    # Canali confermati da un EPG (titolo con Inter + avversario/competizione nella finestra oraria)
+    chiavi_confermate = {_chiave_canale(c) for c in canali_epg}
+    non_confermati = []   # trovati SOLO da scraping / TheSportsDB
 
     # controllo_mirato_epg_pw non e' piu' chiamato: i programmi epg.pw sono gia' in PROGRAMMI_EPG
     fonti_extra = [
@@ -2029,6 +2062,9 @@ def _arricchisci_canali_partita(p, date_str_list):
         for c in lista_canali:
             if c not in canali_reali:
                 canali_reali.append(c)
+            chiave_c = _chiave_canale(c)
+            if chiave_c and chiave_c not in chiavi_confermate and c not in non_confermati:
+                non_confermati.append(c)
 
     if _prime_video_per_esclusiva(p, canali_reali):
         canali_reali.insert(0, "Prime Video")
@@ -2040,7 +2076,8 @@ def _arricchisci_canali_partita(p, date_str_list):
         'ora_utc': p['ora_utc'],
         'name': p['name'],
         'competizione': p['competizione'],
-        'canali': canali_reali
+        'canali': canali_reali,
+        'non_confermati': non_confermati
     }
 
 
@@ -2067,7 +2104,7 @@ def fetch_next_matches():
                 continue
 
             comp_name = match.get('competition', {}).get('name', 'Competizione')
-            if "youth" in comp_name.lower() or "u19" in comp_name.lower():
+            if "youth" in comp_name.lower() or "u19" in comp_name.lower() or _RX_FEMMINILE_GIOVANILE.search(normalizza_testo(comp_name)):
                 continue
 
             date_str = match.get('utcDate')
@@ -2083,6 +2120,8 @@ def fetch_next_matches():
 
             home = pulisci_nome(match.get('homeTeam', {}).get('name', 'Casa'))
             away = pulisci_nome(match.get('awayTeam', {}).get('name', 'Ospite'))
+            if _RX_FEMMINILE_GIOVANILE.search(normalizza_testo(f"{home} {away}")):
+                continue
 
             partite_da_analizzare.append({
                 'ora_utc': date_utc,
@@ -2166,6 +2205,13 @@ def _chiave_canale(nome):
 CANALI_SEMPRE_TV = {_chiave_canale("Canale 5"): "Canale 5", _chiave_canale("TV8"): "TV8"}
 # Canali da mostrare PRIMA di tutti gli altri, anche dei 📺 (gruppo "prime", icona 🎬)
 CANALI_IN_CIMA = {_chiave_canale("Prime Video"): "Prime Video"}
+
+# Gruppo "❓ Da verificare" (in fondo alla lista): nomi troppo generici e canali trovati SOLO da scraping/TheSportsDB.
+# True  = finiscono in ❓ solo i canali non confermati che non sono in nessun gruppo noto (i 🟠);
+#         i canali gia' nei gruppi (⭐ 📺, liste colorate, ☀️) restano dove sono.
+# False = qualunque canale non confermato da un EPG va in ❓.
+VERIFICA_SOLO_SE_ARANCIONE = True
+NOMI_GENERICI_CHIAVI = {_chiave_canale(n) for n in ("Sport", "Sports", "Šport", "Match", "Матч", "Football", "Futbol", "TV", "Live")}
 # Canali 📺 da mostrare per primi (in quest'ordine) quando presenti
 CANALI_TV_IN_TESTA = [_chiave_canale("Canale 5"), _chiave_canale("TV8")]
 
@@ -2227,7 +2273,8 @@ def _raggruppa_canali_match(p, fallback_vuoto):
     chiave_sole = _chiave_match_sole(p['name'], p['ora_utc'])
     canali_sole_set = CANALI_SOLE_ODDALERTS_PER_MATCH.get(chiave_sole, set())
 
-    ordine_gruppi = ["prime", "tv", "stelle", "blu", "nero", "giallo", "bianco", "sole", "arancione"]
+    ordine_gruppi = ["prime", "tv", "stelle", "blu", "nero", "giallo", "bianco", "sole", "arancione", "verifica"]
+    chiavi_non_confermate = {_chiave_canale(c) for c in p.get('non_confermati', [])}
     per_gruppo = {g: [] for g in ordine_gruppi}
 
     for c in p['canali']:
@@ -2246,6 +2293,10 @@ def _raggruppa_canali_match(p, fallback_vuoto):
             gruppo, icona, nome = "tv", "📺", CANALI_SEMPRE_TV[chiave]
         else:
             nome = _nome_senza_decorazioni(nome) or nome
+            if chiave in NOMI_GENERICI_CHIAVI:
+                gruppo, icona = "verifica", "❓"
+            elif chiave in chiavi_non_confermate and (gruppo == "arancione" or not VERIFICA_SOLO_SE_ARANCIONE):
+                gruppo, icona = "verifica", "❓"
         per_gruppo[gruppo].append((icona, nome, chiave))
 
     # Canali 📺 "in testa" (es. Canale 5) per primi; gli altri restano nell'ordine di scoperta (sort stabile)
@@ -2302,13 +2353,40 @@ def generate_ics(matches):
         _log("File ICS generato con successo e raggruppato per tipo.")
 
 
-def generate_html_palinsesto(matches):
+def _testo_conteggio(n_canali, n_eventi):
+    canali = "canale trovato" if n_canali == 1 else "canali trovati"
+    eventi = "evento scansionato" if n_eventi == 1 else "eventi scansionati"
+    return f"{n_canali} {canali} su {n_eventi} {eventi}"
+
+
+def _scrivi_html_con_data(percorso, html_template, data_testo):
+    """Scrive l'HTML sostituendo la data di aggiornamento. Se l'unica differenza rispetto al file esistente e' la data,
+    NON riscrive il file (la data resta quella dell'ultima modifica dei dati): niente commit inutili a ogni run."""
+    contenuto_nuovo = html_template.replace("@@AGGIORNATO@@", data_testo)
+    if os.path.exists(percorso):
+        with open(percorso, 'r', encoding='utf-8') as f:
+            esistente = f.read()
+        m = re.search(r'<span id="agg">(.*?)</span>', esistente)
+        if m and esistente == html_template.replace("@@AGGIORNATO@@", m.group(1)):
+            _log(f"Nessuna variazione di contenuto per {percorso} (scrittura saltata).")
+            return False
+    with open(percorso, 'w', encoding='utf-8') as f:
+        f.write(contenuto_nuovo)
+    return True
+
+
+def generate_html_palinsesto(matches, adesso=None):
+    adesso = adesso or datetime.now(timezone.utc)
+    data_testo = adesso.astimezone(ZoneInfo("Europe/Rome")).strftime('%d/%m/%Y %H:%M') + " (ora italiana)"
+
     cards = []
+    n_canali = 0
     for p in matches:
         ora_italiana = p['ora_utc'].astimezone(ZoneInfo("Europe/Rome"))
         ora_locale = ora_italiana.strftime('%d/%m/%Y alle %H:%M')
 
         righe_ordinate = _raggruppa_canali_match(p, "⏳ In attesa di programmazione ufficiale")
+        n_canali += sum(1 for r in righe_ordinate if "In attesa" not in r)
         canali_str = "\n".join(righe_ordinate)
 
         cards.append(f"""
@@ -2318,6 +2396,8 @@ def generate_html_palinsesto(matches):
             <div class="channels">{canali_str}</div>
         </div>
         """)
+
+    testo_conteggio = _testo_conteggio(n_canali, len(matches))
 
     html_content = f"""<!DOCTYPE html>
 <html lang="it">
@@ -2334,18 +2414,20 @@ def generate_html_palinsesto(matches):
         .match-title {{ font-size: 1.1rem; font-weight: bold; margin-bottom: 6px; }}
         .match-date {{ font-size: 0.9rem; color: #94a3b8; margin-bottom: 10px; }}
         .channels {{ font-size: 0.95rem; line-height: 1.5; white-space: pre-line; background: #0f172a; padding: 10px; border-radius: 8px; }}
+        .footer {{ text-align: center; font-size: 0.8rem; color: #64748b; margin: 24px 0 8px; line-height: 1.6; }}
     </style>
 </head>
 <body>
     <div class="container">
         <h1>📺 Palinsesto INTER</h1>
 {"".join(cards)}
+        <div class="footer">Ultimo aggiornamento dei dati: <span id="agg">@@AGGIORNATO@@</span><br>{testo_conteggio}</div>
     </div>
 </body>
 </html>
 """
 
-    if _scrivi_se_modificato("index.html", html_content.encode("utf-8")):
+    if _scrivi_html_con_data("index.html", html_content, data_testo):
         _log("Pagina HTML generata con successo (index.html).")
 
 
