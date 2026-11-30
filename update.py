@@ -594,6 +594,17 @@ _LOGGED_DIAG_KEYS = set()
 FINESTRE_MATCH = []
 _RX_INTER_TITOLO = re.compile(r'\b(inter|internazionale)\b')
 
+# Regola Prime Video (Champions): Sky ha 185 partite su 203, le altre 18 (la migliore del mercoledi') sono in esclusiva su Prime Video.
+# Se una partita di Champions e' di mercoledi', negli EPG c'e' la programmazione di Sky Sport Italia di quel giorno
+# e la partita NON risulta su Sky, su TV8 ne' su Mediaset, allora e' su Prime Video.
+PRIME_REGOLA_ATTIVA = True
+PRIME_RICHIEDI_COPERTURA_SKY = True   # True = la regola scatta solo se gli EPG contengono Sky Sport Italia per quel giorno
+SKY_DATE_COPERTE = set()              # giorni (UTC, 'YYYYMMDD') per cui si e' vista la programmazione di Sky Sport Italia
+_RX_SKY_SPORT_ITALIA = re.compile(
+    r'\bsky\s*sport\s*(uno|calcio|football|tennis|arena|action|basket|max|f1|motogp|golf|legend|mix|24|4k|business\s*\d|2\d\d)\b',
+    re.IGNORECASE
+)
+
 
 def _log(msg):
     with _PRINT_LOCK:
@@ -1036,12 +1047,15 @@ def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente
     programmi_locali = []
     try:
         channel_id_to_name = {}
+        sky_ids = set()
         for _, elem in ET.iterparse(_sorgente_xml(content_bytes), events=("end",)):
             if elem.tag == 'channel':
                 ch_id = elem.get('id')
                 if ch_id:
                     display_name_el = elem.find('display-name')
                     if display_name_el is not None and display_name_el.text:
+                        if _RX_SKY_SPORT_ITALIA.search(display_name_el.text):
+                            sky_ids.add(ch_id)
                         ch_name = _applica_alias_speciali(normalizza_nome_canale(display_name_el.text.strip()))
                         if not is_blacklisted(ch_name):
                             channel_id_to_name[ch_id] = ch_name
@@ -1058,6 +1072,12 @@ def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente
 
         for _, elem in ET.iterparse(_sorgente_xml(content_bytes), events=("end",)):
             if elem.tag == 'programme':
+                ch = elem.get('channel') or ""
+                if sky_ids and ch in sky_ids and elem.get('start'):
+                    inizio_sky = _parsa_start_epg_utc(elem.get('start'))
+                    if inizio_sky:
+                        SKY_DATE_COPERTE.add(inizio_sky.strftime('%Y%m%d'))
+
                 title_el = elem.find('title')
                 title_text = title_el.text if (title_el is not None and title_el.text) else ""
 
@@ -1067,7 +1087,6 @@ def analizza_epg_stream(content_bytes, valid_channel_ids, source_label="Sorgente
                     elem.clear()
                     continue
 
-                ch = elem.get('channel') or ""
                 ch_lookup = _applica_alias_speciali(normalizza_nome_canale(channel_id_to_name.get(ch, ch)))
                 ch_lookup_lower = ch_lookup.lower()
 
@@ -1359,6 +1378,8 @@ def scarica_tutti_gli_epg(date_str_list):
             PROGRAMMI_EPG.extend(progs_mirati)
 
     _log(f"Totale programmi utili salvati in memoria: {len(PROGRAMMI_EPG)}")
+    _log("ℹ️ Sky Sport Italia negli EPG, giorni con programmazione: "
+         + (", ".join(sorted(SKY_DATE_COPERTE)) if SKY_DATE_COPERTE else "NESSUNO (la regola Prime Video non puo' scattare)"))
 
 
 def pulisci_nome(nome):
@@ -1964,6 +1985,35 @@ def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team, competi
     return canali_trovati
 
 
+def _canale_italiano_trovato(canali):
+    """True se tra i canali trovati c'e' Sky Sport Italia, TV8 o un canale Mediaset/Rai in chiaro."""
+    chiavi_italiane = {_chiave_canale(n) for n in ("TV8", "Canale 5", "Italia 1", "Rai 1", "Rai 2")}
+    for c in canali:
+        if _RX_SKY_SPORT_ITALIA.search(c) or _chiave_canale(c) in chiavi_italiane:
+            return True
+    return False
+
+
+def _prime_video_per_esclusiva(p, canali):
+    """Champions di mercoledi' non trovata su Sky/TV8/Mediaset, con la programmazione Sky di quel giorno negli EPG: e' su Prime Video."""
+    if not PRIME_REGOLA_ATTIVA:
+        return False
+    if "champions" not in normalizza_testo(p.get('competizione', '')):
+        return False
+    if p['ora_utc'].astimezone(ZoneInfo("Europe/Rome")).weekday() != 2:   # 2 = mercoledi'
+        return False
+    if _chiave_canale("Prime Video") in {_chiave_canale(c) for c in canali}:
+        return False                                                       # gia' trovato da una fonte
+    if _canale_italiano_trovato(canali):
+        return False
+    if PRIME_RICHIEDI_COPERTURA_SKY and p['ora_utc'].strftime('%Y%m%d') not in SKY_DATE_COPERTE:
+        _log_una_volta(f"prime_senza_sky:{p['ora_utc'].strftime('%Y%m%d')}",
+                       f"   ℹ️ Prime Video non dedotto per {p['name']}: negli EPG non c'e' ancora la programmazione di Sky Sport Italia di quel giorno.")
+        return False
+    _log(f"   ✅ CANALE AGGIUNTO (Regola esclusiva): Prime Video (Champions di mercoledi', nessun canale Sky/TV8/Mediaset trovato)")
+    return True
+
+
 def _arricchisci_canali_partita(p, date_str_list):
     _log(f"\n🔍 Elaborazione match: {p['name']} ({p['ora_utc']})")
     canali_reali = cerca_canali_per_partita_ottimizzato(p['ora_utc'], p['home'], p['away'], p.get('competizione', ''))
@@ -1979,6 +2029,9 @@ def _arricchisci_canali_partita(p, date_str_list):
         for c in lista_canali:
             if c not in canali_reali:
                 canali_reali.append(c)
+
+    if _prime_video_per_esclusiva(p, canali_reali):
+        canali_reali.insert(0, "Prime Video")
 
     if not canali_reali:
         canali_reali = ["In attesa di programmazione ufficiale ⏳"]
@@ -2075,10 +2128,10 @@ _CODICI_PREFISSO_PAESE = set(PAESI_STANDARD) | {'en'}
 _RX_PREFISSO_PAESE = re.compile(r'^\s*([A-Za-z]{2})\s*[-:\u2013]\s*')
 _RX_QUALITA = re.compile(r'\b(hd|fhd|uhd|4k|sd)\b', re.IGNORECASE)
 
-# Canali che compaiono SEMPRE e SOLO con l'icona 📺 (qualunque variante di nome), chiave -> nome mostrato
-CANALI_SEMPRE_TV = {"canale5": "Canale 5"}
-# Canali 📺 da mostrare per primi (in quest'ordine) quando presenti
-CANALI_TV_IN_TESTA = ["canale5"]
+_RX_SUFFISSO_PUNTO_PAESE = re.compile(r'\.([A-Za-z]{2})$')                    # "Arena Sport 1.si"
+_RX_QUALITA_FPS = re.compile(r'\b(?:hd|fhd|uhd|4k)\s*(?:50|60)\b', re.IGNORECASE)  # "HD 50"
+_RX_QUALITA_ATTACCATA = re.compile(r'(?<=\d)(?:hd|fhd|uhd|4k)\b', re.IGNORECASE)    # "Sports 4HD"
+_RX_TIMESHIFT = re.compile(r'\s\+\d{1,2}$')                                         # "МАТЧ! +0"
 
 
 def _nome_senza_decorazioni(nome):
@@ -2088,8 +2141,14 @@ def _nome_senza_decorazioni(nome):
     m = _RX_PREFISSO_PAESE.match(n)
     if m and m.group(1).lower() in _CODICI_PREFISSO_PAESE:
         n = n[m.end():]
+    m2 = _RX_SUFFISSO_PUNTO_PAESE.search(n)
+    if m2 and m2.group(1).lower() in _CODICI_PREFISSO_PAESE:
+        n = n[:m2.start()]
+    n = _RX_QUALITA_FPS.sub(" ", n)
+    n = _RX_QUALITA_ATTACCATA.sub(" ", n)
     n = _RX_QUALITA.sub(" ", n)
     n = "".join(ch for ch in n if unicodedata.category(ch) != 'So')
+    n = _RX_TIMESHIFT.sub("", " ".join(n.split()))
     token = n.split()
     if len(token) >= 3 and token[-1].lower() in _CODICI_PREFISSO_PAESE and any(c.isdigit() for c in token[-2]):
         token = token[:-1]
@@ -2097,8 +2156,18 @@ def _nome_senza_decorazioni(nome):
 
 
 def _chiave_canale(nome):
-    """Chiave per riconoscere le varianti dello stesso canale (HD, maiuscole, prefissi paese, spazi)."""
-    return re.sub(r'\s+', '', normalizza_testo(_nome_senza_decorazioni(nome)))
+    """Chiave per riconoscere le varianti dello stesso canale: ignora HD/4K, maiuscole, prefissi e suffissi paese,
+    spazi e ordine delle parole ('Arena 2 Premium.ba' == 'Arena Premium 2')."""
+    # il "+" fa parte del nome (Canal+ 1, Setanta Sports+): normalizza_testo lo toglierebbe, quindi lo si sostituisce prima
+    return "".join(sorted(normalizza_testo(_nome_senza_decorazioni(nome).replace("+", "plus")).split()))
+
+
+# Canali che compaiono SEMPRE e SOLO con l'icona 📺 (qualunque variante di nome), chiave -> nome mostrato
+CANALI_SEMPRE_TV = {_chiave_canale("Canale 5"): "Canale 5", _chiave_canale("TV8"): "TV8"}
+# Canali da mostrare PRIMA di tutti gli altri, anche dei 📺 (gruppo "prime", icona 🎬)
+CANALI_IN_CIMA = {_chiave_canale("Prime Video"): "Prime Video"}
+# Canali 📺 da mostrare per primi (in quest'ordine) quando presenti
+CANALI_TV_IN_TESTA = [_chiave_canale("Canale 5"), _chiave_canale("TV8")]
 
 
 def _formatta_canale_per_gruppo(c, canali_sole_set):
@@ -2158,7 +2227,7 @@ def _raggruppa_canali_match(p, fallback_vuoto):
     chiave_sole = _chiave_match_sole(p['name'], p['ora_utc'])
     canali_sole_set = CANALI_SOLE_ODDALERTS_PER_MATCH.get(chiave_sole, set())
 
-    ordine_gruppi = ["tv", "stelle", "blu", "nero", "giallo", "bianco", "sole", "arancione"]
+    ordine_gruppi = ["prime", "tv", "stelle", "blu", "nero", "giallo", "bianco", "sole", "arancione"]
     per_gruppo = {g: [] for g in ordine_gruppi}
 
     for c in p['canali']:
@@ -2171,7 +2240,9 @@ def _raggruppa_canali_match(p, fallback_vuoto):
         chiave = _chiave_canale(nome)
         if not chiave:
             continue
-        if chiave in CANALI_SEMPRE_TV:
+        if chiave in CANALI_IN_CIMA:
+            gruppo, icona, nome = "prime", "🎬", CANALI_IN_CIMA[chiave]
+        elif chiave in CANALI_SEMPRE_TV:
             gruppo, icona, nome = "tv", "📺", CANALI_SEMPRE_TV[chiave]
         else:
             nome = _nome_senza_decorazioni(nome) or nome
