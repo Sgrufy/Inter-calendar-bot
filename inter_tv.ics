@@ -9,15 +9,16 @@ DTEND:20261201T220000Z
 DTSTAMP:20261201T200000Z
 UID:inter-20261201-inter-genoa@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Canal
- e 5\n📺 Max Sport 3\n📺 Polsat Sport 1\n📺 Polsat Sport\n⭐ Astro F
- ootball\n⭐ Šport\n🔵 Arena Sport 1\n⚫ Sport TV1\n🟡 Qazaqstan\n
- ⚪ Arena Sport 4\n🟠 Cytavision Sports 4\n🟠 fubo Sports Network\n
- 🟠 Arena Premium 2\n🟠 Arena Sport 1.si\n🟠 Cytavision Sports 4HD\n
- 🟠 Primorska 11.hr\n🟠 MBC Action\n🟠 Arena 2 Premium.ba\n🟠 fubo 
- Sports Network.ca\n🟠 МАТЧ! +0\n🟠 МАТЧ! Футбол 1 50\n
- 🟠 Tring Sport 1\n🟠 Матч! Футбол 1\n🟠 Матч!\n🟠 MT
- V Urheilu 1\n🟠 QAZAQSTAN Int\n🟠 Yes Sport 3\n🟠 Ziggo Sport 2\n
- 🟠 MTV Urheilu 1.fi\n🟠 PREMIER SPORTS UK\n🟠 Premier Sports 1
+ e 5\n📺 Max Sport 3\n📺 Polsat Sport 1\n📺 Polsat Sport\n⭐ Sport\n
+ ⭐ Astro Football\n🔵 Arena Sport 1\n🔵 Arena Sport 2\n⚫ Sport TV1
+ \n🟡 Qazaqstan\n⚪ ARENA SPORT 4\n🟠 Cytavision Sports 4\n🟠 fubo S
+ ports Network\n🟠 Arena Premium 2\n🟠 DSports\n🟠 Sport1\n🟠 Ма
+ тч! Футбол 1\n🟠 Матч!\n🟠 MTV Urheilu 1\n🟠 QAZAQSTAN I
+ nt\n🟠 Sport+\n🟠 Tring Sport 1\n🟠 Yes Sport 3\n🟠 Ziggo Sport 2
+ \n🟠 Матч! ТВ\n🟠 Sport+ Qazaqstan\n🟠 Premier Sports 1\n🟠 
+ MBC Action Arabic\n🟠 MBC Action\n🟠 Cytavision Sports4\n🟠 Cytavisi
+ on Sports4 CMAF\n🟠 Cytavision Sports4 Real Time\n🟠 PPV2 CMAF\n🟠 P
+ PV2 Real Time\n🟠 PREMIER SPORTS UK\n🟠 Primorska 11
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Frosinone Calcio vs Inter
@@ -26,15 +27,16 @@ DTEND:20261205T190000Z
 DTSTAMP:20261205T170000Z
 UID:inter-20261205-frosinone-calcio-vs-inter@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Eleven Spo
- rts 1\n⭐ Astro Football\n⭐ Sport 1\n⭐ beIN Sports Connect Hong Kong
- \n⭐ Bein Sports 3\n⭐ beIN Sports 1 Hong Kong\n🔵 Sport TV 3\n🔵 Zi
- ggo Sport 1\n🟡 TV2\n☀️ TV2 Sport X\n☀️ Paramount+\n☀️ S Spo
- rt Turkey\n☀️ S Sport\n☀️ Ziggo Sport 14 Netherlands\n☀️ Ziggo
-  Sport 14\n☀️ Voyo\n☀️ Sport 1 Israel\n☀️ TV2 Sport X Denmark
- \n☀️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1\n☀️ Movistar Plus
- +\n☀️ Orange Fútbol 3\n🟠 SuperSport Variety 2\n🟠 Eleven\n🟠 Q
-  League KZ\n🟠 Спорт ТВ BY\n🟠 MTV Urheilu 1\n🟠 QSport 1 Lea
- gue\n🟠 Спорт ТВ
+ rts 1\n⭐ Astro Football\n⭐ Sport 1\n⭐ beIN Sports Connect New Zealan
+ d\n⭐ beIN SPORTS CONNECT France\n⭐ beIN SPORTS CONNECT\n⭐ beIN Sport
+ s Connect Hong Kong\n⭐ Bein Sports 3\n⭐ beIN Sports 1 Hong Kong\n🟡 
+ TV2\n☀️ Paramount+\n☀️ S Sport Turkey\n☀️ S Sport\n☀️ Zigg
+ o Sport 14 Netherlands\n☀️ Ziggo Sport 14\n☀️ Voyo\n☀️ Sport 1
+  Israel\n☀️ TV2 Sport X Denmark\n☀️ TV2 Sport X\n☀️ STARZPLAY
+ \n☀️ VG+\n☀️ Tring Sport 1\n☀️ Movistar Plus+\n☀️ Orange F
+ útbol 3\n🟠 TV 2 SPORT X\n🟠 Arenasport 2\n🟠 Arena PREMIUM 2\n🟠
+  SuperSport Variety 2\n🟠 Eleven\n🟠 Q League KZ\n🟠 Спорт ТВ
+  BY
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Borussia Dortmund vs Inter
@@ -43,7 +45,7 @@ DTEND:20261209T220000Z
 DTSTAMP:20261209T200000Z
 UID:inter-20261209-borussia-dortmund-vs-inter@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: UEFA Champions League\n\n📡 Canali TV:\n
- 🟠 HBO Max
+ 🎬 Prime Video\n⭐ TNT Sports 5 HBO Max\n⭐ TNT Sports 5\n🟠 HBO Max
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs Torino FC
