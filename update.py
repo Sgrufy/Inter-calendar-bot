@@ -45,8 +45,8 @@ WEB_SCRAPE_HEADERS = {
 # ==========================================
 NUM_PARTITE = 4                           # partita di stasera + le 3 successive
 EPG_PW_GIORNI_MAX = 2                     # epg.pw non ha dati oltre ~2 giorni: oltre restituisce sempre gli stessi
-FINESTRA_PRIMA = timedelta(hours=3)       # un programma vale se inizia fino a 3h prima del calcio d'inizio...
-FINESTRA_DOPO = timedelta(hours=1, minutes=30)  # ...e fino a 1h30 dopo (esclude repliche notturne)
+FINESTRA_PRIMA = timedelta(hours=1)       # un programma vale se inizia fino a 1h prima del calcio d'inizio...
+FINESTRA_DOPO = timedelta(minutes=30)    # ...e fino a 30 minuti dopo (esclude differite e repliche)
 PAUSA_SCRAPING_SEC = 0.6                  # pausa tra richieste a siti web diversi dagli EPG (anti-blocco)
 TOLLERANZA_ORARIA_SECONDI = 21600         # usata solo dalla vecchia funzione di controllo mirato (non piu' chiamata)
 SOGLIA_FILE_GRANDE_BYTE = 30 * 1024 * 1024  # i file EPG piu' grandi vengono scaricati/decompressi su disco, non in RAM
@@ -223,8 +223,18 @@ def _is_rumore_ui_web(testo):
     return any(rx.search(low) for rx in _REGEX_RUMORE_UI_ODDALERTS)
 
 
+# Canali esclusi a mano (testo contenuto nel nome, minuscolo). Aggiungine quando noti un errore ricorrente di un EPG.
+# "primorska 11": titolo in italiano e stesso orario di Canale 5 (19:36) -> ripetizione/errore di mappatura dell'EPG.
+CANALI_ESCLUSI_MANUALI = ("primorska 11",)
+
 # Canali del club (Inter TV, Inter 24/7): trasmettono radiocronache e repliche, non la diretta
 _RX_CANALI_CLUB = re.compile(r'\binter[\s._-]*(?:tv|24[\s._/-]*7|channel)\b')
+
+
+# Canali di intrattenimento (film, bambini, musica...): non trasmettono la partita
+_RX_CANALI_INTRATTENIMENTO = re.compile(
+    r'\b(?:zee|cafe|cinema|movies?|kids|cartoons?|music|musica|novelas?|telenovelas?|bollywood|comedy|shopping|teleshopping|drama)\b'
+)
 
 
 def is_blacklisted(nome_canale):
@@ -233,7 +243,9 @@ def is_blacklisted(nome_canale):
     low = " ".join(nome_canale.strip().lower().split())
     if any(w in low for w in CANALI_WHITELIST):
         return False
-    if _RX_CANALI_CLUB.search(low):
+    if _RX_CANALI_CLUB.search(low) or _RX_CANALI_INTRATTENIMENTO.search(low):
+        return True
+    if any(w in low for w in CANALI_ESCLUSI_MANUALI):
         return True
     if len(low) < 2 or low in BLACKLIST_CANALI_LOWER or low in _RUMORE_UI_ODDALERTS_ESATTO:
         return True
@@ -576,8 +588,7 @@ CANALI_STELLE = {
     "TNT Sports 5", "TNT Sports 6", "TNT Sports 7", "TNT Sports 8", "TNT Sports 9",
     "TNT Sports 7 HBO Max", "TNT Sport Premium",
     "CBS Sports Golazo", "Fox Deportes", "Fox Sports 1", "Fox Sports 2",
-    "Fox Sports 3", "Fox Sport HD", "Fox Soccer Plus",
-    "Astro Football"
+    "Fox Sports 3", "Fox Sport HD", "Fox Soccer Plus"
 }
 
 CANALI_TV_CLASSICI = set(EPG_PW_TV_IDS.values()).difference({"Ziggo Sport", "Ziggo Sport 1"}).union({
@@ -1934,12 +1945,12 @@ def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team, competi
         .union(TUTTI_I_CANALI_BIANCHI)
         .union(CANALI_TV_CLASSICI)
     )
-    validi_precalc = []
+    validi_per_chiave = {}
     for nc in tutti_i_validi:
         if not is_blacklisted(nc):
-            norm_nc = normalizza_testo(nc)
-            if norm_nc:
-                validi_precalc.append((nc, norm_nc))
+            chiave_nc = _chiave_canale(nc)
+            if chiave_nc:
+                validi_per_chiave.setdefault(chiave_nc, []).append(nc)
 
     for prog in PROGRAMMI_EPG:
         ch_id = str(prog['channel'])
@@ -2003,13 +2014,11 @@ def cerca_canali_per_partita_ottimizzato(date_utc, home_team, away_team, competi
 
         # Mapping con le liste IPTV: solo corrispondenza esatta (prima bastava una sottostringa e comparivano
         # nomi generici come "Sport" o "Šport" solo perche' contenuti in "Polsat Sport Premium 2").
-        norm_ch = normalizza_testo(ch_name)
-        for nc, norm_nc in validi_precalc:
-            if norm_nc and norm_nc == norm_ch:
-                nc_pulito = pulisci_etichetta_canale(nc)
-                if nc_pulito and nc_pulito not in canali_trovati and not is_blacklisted(nc_pulito):
-                    _log(f"   ✅ CANALE AGGIUNTO (Mapping Lista): {nc_pulito} (Match '{title}' | Fonte: {source_epg})")
-                    canali_trovati.append(nc_pulito)
+        for nc in validi_per_chiave.get(_chiave_canale(ch_name), []):
+            nc_pulito = pulisci_etichetta_canale(nc)
+            if nc_pulito and nc_pulito not in canali_trovati and not is_blacklisted(nc_pulito):
+                _log(f"   ✅ CANALE AGGIUNTO (Mapping Lista): {nc_pulito} (Match '{title}' | Fonte: {source_epg})")
+                canali_trovati.append(nc_pulito)
 
     return canali_trovati
 
@@ -2163,7 +2172,7 @@ def fetch_next_matches():
 # ==========================================
 # RAGGRUPPAMENTO CANALI PER TIPO (ICONE) E ELIMINAZIONE VARIANTI
 # ==========================================
-_CODICI_PREFISSO_PAESE = set(PAESI_STANDARD) | {'en'}
+_CODICI_PREFISSO_PAESE = set(PAESI_STANDARD) | {'en', 'bh'}
 _RX_PREFISSO_PAESE = re.compile(r'^\s*([A-Za-z]{2})\s*[-:\u2013]\s*')
 _RX_QUALITA = re.compile(r'\b(hd|fhd|uhd|4k|sd)\b', re.IGNORECASE)
 
@@ -2171,6 +2180,7 @@ _RX_SUFFISSO_PUNTO_PAESE = re.compile(r'\.([A-Za-z]{2})$')                    # 
 _RX_QUALITA_FPS = re.compile(r'\b(?:hd|fhd|uhd|4k)\s*(?:50|60)\b', re.IGNORECASE)  # "HD 50"
 _RX_QUALITA_ATTACCATA = re.compile(r'(?<=\d)(?:hd|fhd|uhd|4k)\b', re.IGNORECASE)    # "Sports 4HD"
 _RX_TIMESHIFT = re.compile(r'\s\+\d{1,2}$')                                         # "МАТЧ! +0"
+_RX_SUFFISSI_VARIANTE = re.compile(r'(?:\s+(?:cmaf|real\s*time|live|int|international))+$', re.IGNORECASE)  # "... CMAF", "... Real Time"
 
 
 def _nome_senza_decorazioni(nome):
@@ -2188,17 +2198,38 @@ def _nome_senza_decorazioni(nome):
     n = _RX_QUALITA.sub(" ", n)
     n = "".join(ch for ch in n if unicodedata.category(ch) != 'So')
     n = _RX_TIMESHIFT.sub("", " ".join(n.split()))
+    n = _RX_SUFFISSI_VARIANTE.sub("", n)
     token = n.split()
     if len(token) >= 3 and token[-1].lower() in _CODICI_PREFISSO_PAESE and any(c.isdigit() for c in token[-2]):
         token = token[:-1]
     return " ".join(token)
 
 
-def _chiave_canale(nome):
+def _chiave_base(nome):
     """Chiave per riconoscere le varianti dello stesso canale: ignora HD/4K, maiuscole, prefissi e suffissi paese,
-    spazi e ordine delle parole ('Arena 2 Premium.ba' == 'Arena Premium 2')."""
+    suffissi tecnici (CMAF, Real Time, Live), spazi, ordine delle parole e spazio tra lettere e cifre
+    ('Arena 2 Premium.ba' == 'Arena Premium 2', 'Sport TV1' == 'SPORT TV 1')."""
     # il "+" fa parte del nome (Canal+ 1, Setanta Sports+): normalizza_testo lo toglierebbe, quindi lo si sostituisce prima
-    return "".join(sorted(normalizza_testo(_nome_senza_decorazioni(nome).replace("+", "plus")).split()))
+    testo = normalizza_testo(_nome_senza_decorazioni(nome).replace("+", "plus"))
+    testo = re.sub(r'(?<=[^\W\d_])(?=\d)|(?<=\d)(?=[^\W\d_])', ' ', testo)   # "tv1" -> "tv 1"
+    return "".join(sorted(testo.split()))
+
+
+# Alias manuali: lo stesso canale scritto in modo diverso dalle fonti (nome trovato -> nome con cui unirlo). Aggiungine quando vuoi.
+ALIAS_CANALI = {
+    "Premier Sports UK": "Premier Sports 1",
+    "Polsat Sport 1": "Polsat Sport",
+    "Arena Sport Premium 2": "Arena Premium 2",
+    "MBC Action English": "MBC Action",
+    "MBC Action Arabic": "MBC Action",
+}
+_ALIAS_CHIAVI = {_chiave_base(a): _chiave_base(b) for a, b in ALIAS_CANALI.items()}
+_ALIAS_NOMI_FINALI = {_chiave_base(a): b for a, b in ALIAS_CANALI.items()}   # nome mostrato al posto dell'alias
+
+
+def _chiave_canale(nome):
+    chiave = _chiave_base(nome)
+    return _ALIAS_CHIAVI.get(chiave, chiave)
 
 
 # Canali che compaiono SEMPRE e SOLO con l'icona 📺 (qualunque variante di nome), chiave -> nome mostrato
@@ -2211,7 +2242,7 @@ CANALI_IN_CIMA = {_chiave_canale("Prime Video"): "Prime Video"}
 #         i canali gia' nei gruppi (⭐ 📺, liste colorate, ☀️) restano dove sono.
 # False = qualunque canale non confermato da un EPG va in ❓.
 VERIFICA_SOLO_SE_ARANCIONE = True
-NOMI_GENERICI_CHIAVI = {_chiave_canale(n) for n in ("Sport", "Sports", "Šport", "Match", "Матч", "Football", "Futbol", "TV", "Live")}
+NOMI_GENERICI_CHIAVI = {_chiave_canale(n) for n in ("Sport", "Sports", "Sport+", "Šport", "Match", "Матч", "Football", "Futbol", "TV", "Live")}
 # Canali 📺 da mostrare per primi (in quest'ordine) quando presenti
 CANALI_TV_IN_TESTA = [_chiave_canale("Canale 5"), _chiave_canale("TV8")]
 
@@ -2292,7 +2323,7 @@ def _raggruppa_canali_match(p, fallback_vuoto):
         elif chiave in CANALI_SEMPRE_TV:
             gruppo, icona, nome = "tv", "📺", CANALI_SEMPRE_TV[chiave]
         else:
-            nome = _nome_senza_decorazioni(nome) or nome
+            nome = _ALIAS_NOMI_FINALI.get(_chiave_base(nome)) or _nome_senza_decorazioni(nome) or nome
             if chiave in NOMI_GENERICI_CHIAVI:
                 gruppo, icona = "verifica", "❓"
             elif chiave in chiavi_non_confermate and (gruppo == "arancione" or not VERIFICA_SOLO_SE_ARANCIONE):
