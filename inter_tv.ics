@@ -3,48 +3,24 @@ VERSION:2.0
 PRODID:-//Calendario Inter V89 EPG//IT
 X-WR-CALNAME:Inter TV Broadcasts
 BEGIN:VEVENT
-SUMMARY:⚽ Inter - Genoa
-DTSTART:20261201T200000Z
-DTEND:20261201T220000Z
-DTSTAMP:20261201T200000Z
-UID:inter-20261201-inter-genoa@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Coppa Italia\n\n📡 Canali TV:\n📺 Canal
- e 5\n📺 Max Sport 3\n📺 Polsat Sport 1\n📺 Cosmote Sport 2\n📺 Dig
- i Sport 2\n📺 Polsat Sport\n⭐ QazSport\n⭐ Sport 1\n⭐ Astro Footbal
- l\n⭐ Sport+ Qazaqstan\n🔵 Arena Sport 1\n🔵 Arena Sport 2\n⚫ Sport
-  TV1\n🟡 TRT Spor\n🟡 Qazaqstan\n⚪ Arena Sport 4\n⚪ SPORT TV 1\n
- 🟠 BH - Arena Sport Premium 2\n🟠 Cytavision Sports 4\n🟠 fubo Sport
- s Network\n🟠 Arena Premium 2\n🟠 ArtSport 1\n🟠 TRING SPORT 1\n🟠
-  MBC Action Arabic\n🟠 Primorska 11\n🟠 Матч! Футбол 1\n🟠
-  Матч! ТВ\n🟠 QAZAQSTAN int\n🟠 Cytavision Sports4\n🟠 Cytavis
- ion Sports4 CMAF\n🟠 Cytavision Sports4 Real Time\n🟠 PPV2 CMAF\n🟠 
- PPV2 Real Time\n🟠 PREMIER SPORTS UK\n🟠 ONE2\n🟠 Sky Sport Uno\n
- 🟠 Sky Sport Calcio\n🟠 DSports\n🟠 Premier Sports 1\n🟠 MBC Actio
- n\n🟠 BOX Sport 3 Live\n🟠 BOX Sport 7 Live\n🟠 BOX SR Sport 2 Live 
- HDR\n🟠 MTV Urheilu 1\n🟠 Sport+\n🟠 Yes Sport 3\n🟠 Ziggo Sport 2
- \n🟠 ZEE CAFE\n🟠 TRT 3\n🟠 TRT 3 SPOR\n🟠 Казахстан\n
- 🟠 Arena Sport 1 Slovenia\n🟠 Arena Sport Premium 2\n🟠 MBC Action E
- nglish\n🟠 Sport1\n🟠 NOSSO FUTEBOL\n❓ МАТЧ!\n❓ Sport
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:⚽ Frosinone Calcio vs Inter
 DTSTART:20261205T170000Z
 DTEND:20261205T190000Z
 DTSTAMP:20261205T170000Z
 UID:inter-20261205-frosinone-calcio-vs-inter@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Max Sport 
- 3\n📺 Eleven Sports 1\n⭐ Astro Football\n⭐ Sport 1\n⭐ beIN Sports 
- Connect New Zealand\n⭐ beIN SPORTS CONNECT France\n⭐ beIN SPORTS CONNE
- CT\n⭐ beIN Sports Connect Hong Kong\n⭐ Bein Sports 3\n⭐ beIN Sports 
- 1 Hong Kong\n🔵 Sport TV 3\n🟡 TV2\n☀️ Paramount+\n☀️ S Sport 
- Turkey\n☀️ S Sport\n☀️ Ziggo Sport 14 Netherlands\n☀️ Ziggo Sp
- ort 14\n☀️ Voyo\n☀️ Sport 1 Israel\n☀️ TV2 Sport X Denmark\n
- ☀️ TV2 Sport X\n☀️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1\n
- ☀️ Movistar Plus+\n☀️ Orange Fútbol 3\n☀️ 5Stars\n☀️ Aren
- a Sport 2P\n🟠 BH - Arena Sport Premium 2\n🟠 TV 2 SPORT X\n🟠 GT - 
- ESPN\n🟠 HN - ESPN\n🟠 Arenasport 2\n🟠 fubo Sports Network\n🟠 ES
- PN 2\n🟠 SV - ESPN\n🟠 Arena PREMIUM 2\n🟠 S Spor 2\n🟠 SuperSport
-  Variety 2\n🟠 Eleven\n🟠 Q League KZ\n🟠 Спорт ТВ BY
+ 3\n📺 Eleven Sports 1\n⭐ Sport 1\n⭐ beIN Sports Connect New Zealand
+ \n⭐ beIN SPORTS CONNECT France\n⭐ beIN SPORTS CONNECT\n⭐ beIN Sports
+  Connect Hong Kong\n⭐ Bein Sports 3\n⭐ beIN Sports 1 Hong Kong\n🔵 A
+ rena Sport 2\n🔵 Astro Football\n🔵 Sport TV 3\n🟡 TV2\n⚪ Espn 2\n
+ ☀️ Paramount+\n☀️ S Sport Turkey\n☀️ S Sport\n☀️ Ziggo Spo
+ rt 14 Netherlands\n☀️ Ziggo Sport 14\n☀️ Voyo\n☀️ Sport 1 Isra
+ el\n☀️ TV2 Sport X Denmark\n☀️ TV2 Sport X\n☀️ STARZPLAY\n☀
+ ️ VG+\n☀️ Tring Sport 1\n☀️ Movistar Plus+\n☀️ Orange Fútbo
+ l 3\n☀️ 5Stars\n☀️ Arena Sport 2P\n🟠 Arena Premium 2\n🟠 GT -
+  ESPN\n🟠 HN - ESPN\n🟠 fubo Sports Network\n🟠 SV - ESPN\n🟠 S Sp
+ or 2\n🟠 SuperSport Variety 2\n🟠 Canal ESPN\n🟠 Q League KZ\n🟠 
+ Спорт ТВ BY
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Borussia Dortmund vs Inter
@@ -63,5 +39,14 @@ DTSTAMP:20261213T140000Z
 UID:inter-20261213-inter-vs-torino-fc@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
  i programmazione ufficiale ⏳
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚽ US Lecce vs Inter
+DTSTART:20261218T194500Z
+DTEND:20261218T214500Z
+DTSTAMP:20261218T194500Z
+UID:inter-20261218-us-lecce-vs-inter@inter-calendar-bot
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ TNT Sports 
+ 3\n❓ HBO Max
 END:VEVENT
 END:VCALENDAR
