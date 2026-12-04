@@ -12,10 +12,12 @@ import threading
 import unicodedata
 import re
 import gzip
+import json
 import shutil
 import tempfile
+import email.utils
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin
+from urllib.parse import urljoin, quote_plus
 
 API_KEY = os.getenv("FOOTBALL_DATA_KEY")
 URL_CANALI_BLU = os.getenv("URL_CANALI_BLU")
@@ -47,6 +49,14 @@ NUM_PARTITE = 4                           # partita di stasera + le 3 successive
 EPG_PW_GIORNI_MAX = 2                     # epg.pw non ha dati oltre ~2 giorni: oltre restituisce sempre gli stessi
 FINESTRA_PRIMA = timedelta(hours=1)       # un programma vale se inizia fino a 1h prima del calcio d'inizio...
 FINESTRA_DOPO = timedelta(minutes=30)    # ...e fino a 30 minuti dopo (esclude differite e repliche)
+NEWS_FILE = "news.json"                  # file letto dalla pagina home.html (ultime notizie)
+NEWS_MAX = 12                            # notizie salvate nel file
+NEWS_MAX_PER_FONTE = 3                   # massimo di notizie dalla stessa testata (piu' varieta')
+# Feed RSS delle notizie (nome, indirizzo). Si possono aggiungere altri feed: basta una riga.
+NEWS_FEEDS = [
+    ("Google News", "https://news.google.com/rss/search?q=" + quote_plus("Inter calcio -Miami -femminile -Primavera when:3d")
+     + "&hl=it&gl=IT&ceid=IT:it"),
+]
 PAUSA_SCRAPING_SEC = 0.6                  # pausa tra richieste a siti web diversi dagli EPG (anti-blocco)
 TOLLERANZA_ORARIA_SECONDI = 21600         # usata solo dalla vecchia funzione di controllo mirato (non piu' chiamata)
 SOGLIA_FILE_GRANDE_BYTE = 30 * 1024 * 1024  # i file EPG piu' grandi vengono scaricati/decompressi su disco, non in RAM
@@ -2462,7 +2472,97 @@ def generate_html_palinsesto(matches, adesso=None):
         _log("Pagina HTML generata con successo (index.html).")
 
 
+# ==========================================
+# ULTIME NOTIZIE (news.json per la pagina home.html)
+# ==========================================
+_RX_NOTIZIA_INTER = re.compile(r'\b(?:inter|internazionale|nerazzurr\w*)\b')
+
+
+def _titolo_notizia_pulito(titolo, fonte):
+    """Google News scrive i titoli come 'Titolo - Testata': si toglie il suffisso con la testata."""
+    t = (titolo or "").strip()
+    suffisso = f" - {fonte}" if fonte else ""
+    if suffisso and t.endswith(suffisso):
+        t = t[: -len(suffisso)].rstrip()
+    return t
+
+
+def raccogli_notizie():
+    voci = []
+    for nome_feed, url in NEWS_FEEDS:
+        try:
+            res = HTTP_SESSION.get(url, headers=HEADERS, timeout=12)
+            if res.status_code != 200 or not res.content:
+                _log(f"   ⚠️ Notizie ({nome_feed}): HTTP {res.status_code}")
+                continue
+            root = ET.fromstring(res.content)
+            for it in root.iter('item'):
+                titolo_raw = (it.findtext('title') or '').strip()
+                link = (it.findtext('link') or '').strip()
+                if not titolo_raw or not link.lower().startswith(("http://", "https://")):
+                    continue
+                src_el = it.find('source')
+                fonte = (src_el.text or '').strip() if (src_el is not None and src_el.text) else nome_feed
+                titolo = _titolo_notizia_pulito(titolo_raw, fonte)
+                try:
+                    pubblicata = email.utils.parsedate_to_datetime(it.findtext('pubDate')).astimezone(timezone.utc)
+                except Exception:
+                    pubblicata = None
+                voci.append({'title': titolo, 'source': fonte, 'link': link, 'dt': pubblicata})
+        except Exception as e:
+            _log(f"   ⚠️ Notizie ({nome_feed}): errore ({type(e).__name__})")
+
+    # Filtri: solo notizie sull'Inter maschile, senza duplicati, con un massimo per testata
+    voci.sort(key=lambda v: v['dt'] or datetime(1970, 1, 1, tzinfo=timezone.utc), reverse=True)
+    scelte, titoli_visti, per_fonte = [], set(), {}
+    for v in voci:
+        t_norm = normalizza_testo(v['title'])
+        if not _RX_NOTIZIA_INTER.search(t_norm) or _RX_FEMMINILE_GIOVANILE.search(t_norm):
+            continue
+        chiave = " ".join(t_norm.split()[:8])
+        if chiave in titoli_visti or per_fonte.get(v['source'], 0) >= NEWS_MAX_PER_FONTE:
+            continue
+        titoli_visti.add(chiave)
+        per_fonte[v['source']] = per_fonte.get(v['source'], 0) + 1
+        scelte.append({
+            'title': v['title'],
+            'source': v['source'],
+            'link': v['link'],
+            'published': v['dt'].isoformat(timespec='seconds') if v['dt'] else None
+        })
+        if len(scelte) >= NEWS_MAX:
+            break
+    return scelte
+
+
+def genera_notizie(percorso=NEWS_FILE):
+    """Scrive news.json. Se non trova nulla (feed non raggiungibile) lascia il file esistente com'e'.
+    Se le notizie sono le stesse del file esistente non lo riscrive (niente commit inutili)."""
+    try:
+        notizie = raccogli_notizie()
+        if not notizie:
+            _log("Notizie: nessuna voce recuperata, news.json esistente lasciato invariato.")
+            return False
+        if os.path.exists(percorso):
+            try:
+                with open(percorso, 'r', encoding='utf-8') as f:
+                    if json.load(f).get('items') == notizie:
+                        _log("Notizie: nessuna novita' (news.json non riscritto).")
+                        return False
+            except Exception:
+                pass
+        payload = {'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'items': notizie}
+        with open(percorso, 'w', encoding='utf-8') as f:
+            json.dump(payload, f, ensure_ascii=False, indent=1)
+        _log(f"Notizie: salvate {len(notizie)} notizie in {percorso}.")
+        return True
+    except Exception as e:
+        _log(f"Notizie: errore imprevisto ({type(e).__name__}: {e}). Il resto dello script continua.")
+        return False
+
+
 if __name__ == '__main__':
+    genera_notizie()        # veloce e indipendente dal resto: se fallisce non blocca il calendario
     carica_canali_esterni()
     matches = fetch_next_matches()
     if not matches:
