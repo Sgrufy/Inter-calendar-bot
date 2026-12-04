@@ -1,0 +1,84 @@
+{
+  "feed_info": {
+    "source": "Google News",
+    "language": "it-IT",
+    "region": "IT",
+    "generated_at": "2026-12-04T22:50:00+01:00"
+  },
+  "italia": [
+    {
+      "id": "it_1",
+      "title": "Rapporto Censis 2026: l'Italia vive più a lungo ma i giovani sono sempre meno e più soli",
+      "link": "https://news.google.com/rss/articles/censis-rapporto-2026-italia",
+      "published_at": "2026-12-04T15:30:00Z",
+      "source_name": "ANSA / Mondo Sanità",
+      "category": "Società",
+      "description": "Presentato il 60° Rapporto Censis sulla situazione sociale del Paese: cresce la longevità ma cala la fiducia nel futuro e aumentano ansia e solitudine tra le nuove generazioni."
+    },
+    {
+      "id": "it_2",
+      "title": "Google Maps attiva anche in Italia 'Chiedi a Maps' basato sull'AI di Gemini",
+      "link": "https://news.google.com/rss/articles/google-maps-gemini-italia",
+      "published_at": "2026-12-03T18:00:00Z",
+      "source_name": "TechPrincess",
+      "category": "Tecnologia",
+      "description": "Arriva nel nostro Paese la nuova funzionalità conversazionale su Google Maps per ricevere suggerimenti personalizzati e informazioni sui luoghi tramite intelligenza artificiale."
+    },
+    {
+      "id": "it_3",
+      "title": "Coppa Italia: Juventus batte Sassuolo 2-1 e vola ai quarti di finale",
+      "link": "https://news.google.com/rss/articles/coppa-italia-juventus-sassuolo",
+      "published_at": "2026-12-04T09:11:00Z",
+      "source_name": "Cronaca Sportiva",
+      "category": "Sport",
+      "description": "I bianconeri superano gli ottavi di finale all'Allianz Stadium eliminando il Sassuolo e attendono ora la vincente della sfida tra Roma e Hellas Verona."
+    },
+    {
+      "id": "it_4",
+      "title": "Editoria sportiva: Federico Ferri lascia Sky Sport per diventare il nuovo direttore della Gazzetta dello Sport",
+      "link": "https://news.google.com/rss/articles/federico-ferri-direttore-gazzetta",
+      "published_at": "2026-12-04T17:06:00Z",
+      "source_name": "FC Inter 1908",
+      "category": "Media & Attualità",
+      "description": "Cambio al vertice della rosea dopo dieci anni di permanenza del giornalista a Sky Sport."
+    }
+  ],
+  "inter": [
+    {
+      "id": "inter_1",
+      "title": "Verso Frosinone-Inter: Chivu prepara ampio turnover, stop per Bisseck ma rientra Bonny",
+      "link": "https://news.google.com/rss/articles/frosinone-inter-probabili-formazioni-chivu",
+      "published_at": "2026-12-04T20:30:00Z",
+      "source_name": "FC Inter 1908 / Football Italia",
+      "category": "Calcio - Inter",
+      "description": "In vista della trasferta di campionato contro il Frosinone, mister Cristian Chivu valuta diversi cambi di formazione. Tegola in difesa per Bisseck, mentre Bonny torna ad allenarsi in gruppo."
+    },
+    {
+      "id": "inter_2",
+      "title": "Ufficiale, cambia il CdA dell'Inter: Giorgio Ricci subentra a Delphine Nannan",
+      "link": "https://news.google.com/rss/articles/inter-ufficiale-cda-giorgio-ricci",
+      "published_at": "2026-12-04T18:45:00Z",
+      "source_name": "FC Inter 1908",
+      "category": "Società - Inter",
+      "description": "Il Consiglio di Amministrazione di F.C. Internazionale Milano S.p.A. ha ufficializzato l'ingresso di Giorgio Ricci in sostituzione della consigliera uscente Delphine Nannan."
+    },
+    {
+      "id": "inter_3",
+      "title": "Calciomercato Inter: nessun colpo a gennaio, ma priorità ai rinnovi e occhi su Varela",
+      "link": "https://news.google.com/rss/articles/calciomercato-inter-gennaio-rinnovi",
+      "published_at": "2026-12-04T20:55:00Z",
+      "source_name": "Fabrizio Romano / FC Inter 1908",
+      "category": "Calciomercato - Inter",
+      "description": "La dirigenza nerazzurra è soddisfatta della rosa attuale per gennaio e concentra gli sforzi su due rinnovi urgenti, continuando intanto a monitorare il profilo di Varela."
+    },
+    {
+      "id": "inter_4",
+      "title": "Ballottaggio in porta tra Provedel e Martinez dopo gli ottavi di Coppa Italia contro il Genoa",
+      "link": "https://news.google.com/rss/articles/inter-porta-provedel-martinez-chivu",
+      "published_at": "2026-12-04T15:30:00Z",
+      "source_name": "FC Inter 1908 / Goal",
+      "category": "Calcio - Inter",
+      "description": "Dopo il rigore parato al 94' a Messias nel successo per 1-0 sul Genoa, si accende il dibattito sulle gerarchie tra i pali nerazzurri."
+    }
+  ]
+}
