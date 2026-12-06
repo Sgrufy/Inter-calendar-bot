@@ -1,84 +1,89 @@
 {
-  "feed_info": {
-    "source": "Google News",
-    "language": "it-IT",
-    "region": "IT",
-    "generated_at": "2026-12-04T22:50:00+01:00"
+ "updated": "2026-12-05T13:28:16+00:00",
+ "items": [
+  {
+   "category": "inter",
+   "title": "Chivu verso Frosinone e Dortmund: il punto fermo delle prossime due gare",
+   "source": "FC Inter 1908",
+   "link": "https://www.fcinter1908.it/news/rassegna-stampa/inter-ce-una-cosa-a-cui-chivu-non-vuole-rinunciare-per-le-prossime-due-gare/",
+   "published": null
   },
-  "italia": [
-    {
-      "id": "it_1",
-      "title": "Rapporto Censis 2026: l'Italia vive più a lungo ma i giovani sono sempre meno e più soli",
-      "link": "https://news.google.com/rss/articles/censis-rapporto-2026-italia",
-      "published_at": "2026-12-04T15:30:00Z",
-      "source_name": "ANSA / Mondo Sanità",
-      "category": "Società",
-      "description": "Presentato il 60° Rapporto Censis sulla situazione sociale del Paese: cresce la longevità ma cala la fiducia nel futuro e aumentano ansia e solitudine tra le nuove generazioni."
-    },
-    {
-      "id": "it_2",
-      "title": "Google Maps attiva anche in Italia 'Chiedi a Maps' basato sull'AI di Gemini",
-      "link": "https://news.google.com/rss/articles/google-maps-gemini-italia",
-      "published_at": "2026-12-03T18:00:00Z",
-      "source_name": "TechPrincess",
-      "category": "Tecnologia",
-      "description": "Arriva nel nostro Paese la nuova funzionalità conversazionale su Google Maps per ricevere suggerimenti personalizzati e informazioni sui luoghi tramite intelligenza artificiale."
-    },
-    {
-      "id": "it_3",
-      "title": "Coppa Italia: Juventus batte Sassuolo 2-1 e vola ai quarti di finale",
-      "link": "https://news.google.com/rss/articles/coppa-italia-juventus-sassuolo",
-      "published_at": "2026-12-04T09:11:00Z",
-      "source_name": "Cronaca Sportiva",
-      "category": "Sport",
-      "description": "I bianconeri superano gli ottavi di finale all'Allianz Stadium eliminando il Sassuolo e attendono ora la vincente della sfida tra Roma e Hellas Verona."
-    },
-    {
-      "id": "it_4",
-      "title": "Editoria sportiva: Federico Ferri lascia Sky Sport per diventare il nuovo direttore della Gazzetta dello Sport",
-      "link": "https://news.google.com/rss/articles/federico-ferri-direttore-gazzetta",
-      "published_at": "2026-12-04T17:06:00Z",
-      "source_name": "FC Inter 1908",
-      "category": "Media & Attualità",
-      "description": "Cambio al vertice della rosea dopo dieci anni di permanenza del giornalista a Sky Sport."
-    }
-  ],
-  "inter": [
-    {
-      "id": "inter_1",
-      "title": "Verso Frosinone-Inter: Chivu prepara ampio turnover, stop per Bisseck ma rientra Bonny",
-      "link": "https://news.google.com/rss/articles/frosinone-inter-probabili-formazioni-chivu",
-      "published_at": "2026-12-04T20:30:00Z",
-      "source_name": "FC Inter 1908 / Football Italia",
-      "category": "Calcio - Inter",
-      "description": "In vista della trasferta di campionato contro il Frosinone, mister Cristian Chivu valuta diversi cambi di formazione. Tegola in difesa per Bisseck, mentre Bonny torna ad allenarsi in gruppo."
-    },
-    {
-      "id": "inter_2",
-      "title": "Ufficiale, cambia il CdA dell'Inter: Giorgio Ricci subentra a Delphine Nannan",
-      "link": "https://news.google.com/rss/articles/inter-ufficiale-cda-giorgio-ricci",
-      "published_at": "2026-12-04T18:45:00Z",
-      "source_name": "FC Inter 1908",
-      "category": "Società - Inter",
-      "description": "Il Consiglio di Amministrazione di F.C. Internazionale Milano S.p.A. ha ufficializzato l'ingresso di Giorgio Ricci in sostituzione della consigliera uscente Delphine Nannan."
-    },
-    {
-      "id": "inter_3",
-      "title": "Calciomercato Inter: nessun colpo a gennaio, ma priorità ai rinnovi e occhi su Varela",
-      "link": "https://news.google.com/rss/articles/calciomercato-inter-gennaio-rinnovi",
-      "published_at": "2026-12-04T20:55:00Z",
-      "source_name": "Fabrizio Romano / FC Inter 1908",
-      "category": "Calciomercato - Inter",
-      "description": "La dirigenza nerazzurra è soddisfatta della rosa attuale per gennaio e concentra gli sforzi su due rinnovi urgenti, continuando intanto a monitorare il profilo di Varela."
-    },
-    {
-      "id": "inter_4",
-      "title": "Ballottaggio in porta tra Provedel e Martinez dopo gli ottavi di Coppa Italia contro il Genoa",
-      "link": "https://news.google.com/rss/articles/inter-porta-provedel-martinez-chivu",
-      "published_at": "2026-12-04T15:30:00Z",
-      "source_name": "FC Inter 1908 / Goal",
-      "category": "Calcio - Inter",
-      "description": "Dopo il rigore parato al 94' a Messias nel successo per 1-0 sul Genoa, si accende il dibattito sulle gerarchie tra i pali nerazzurri."
-    }
-  ]
+  {
+   "category": "inter",
+   "title": "Serie A: oggi l'Inter a Frosinone per agganciare la Lazio",
+   "source": "FIRSTonline",
+   "link": "https://www.firstonline.info/serie-a-la-roma-cade-a-bologna-oggi-linter-a-frosinone-per-agganciare-la-lazio-il-napoli-cerca-il-riscatto-e-il-como-sfida-il-monza/",
+   "published": null
+  },
+  {
+   "category": "inter",
+   "title": "Frosinone-Inter: le mosse di Chivu tra ballottaggi e assenze, poi Dortmund",
+   "source": "Sport Mediaset",
+   "link": "https://www.sportmediaset.mediaset.it/calcio/inter/frosinone-inter-formazione-chivu-calhanoglu-dortmund_119720115-202602k.shtml",
+   "published": null
+  },
+  {
+   "category": "inter",
+   "title": "Vigilia di Frosinone-Inter: Chivu perde Bisseck e riparte da Thuram e Lautaro",
+   "source": "FcInterNews.it",
+   "link": "https://www.fcinternews.it/in-primo-piano/live-vigilia-frosinone-inter-1024722",
+   "published": null
+  },
+  {
+   "category": "inter",
+   "title": "Chivu verso Frosinone: difesa obbligata e due ballottaggi",
+   "source": "Inter News 24",
+   "link": "https://www.internews24.com/probabile-formazione-inter-contro-frosinone/",
+   "published": "2026-12-04T17:15:54+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Probabili formazioni Frosinone-Inter: Chivu punta su Thuram e Lautaro",
+   "source": "Inter News 24",
+   "link": "https://www.internews24.com/probabili-formazioni-frosinone-inter-chivu-serie-a-2026-2027/",
+   "published": null
+  },
+  {
+   "category": "inter",
+   "title": "Chivu valuta Jones a Frosinone: difesa scelta, il dubbio è in regia",
+   "source": "FC Inter 1908",
+   "link": "https://www.fcinter1908.it/news/rassegna-stampa/inter-ipotesi-jones-frosinone-dubbio-regia/",
+   "published": null
+  },
+  {
+   "category": "italia",
+   "title": "Napoli, Manfredi ufficializza la ricandidatura a sindaco",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/05/manfredi-pronto-per-il-bis-a-napoli-per-i-prossimi-5-anni_b78b05c9-0a5d-4c15-bed6-79f1bbd47924.html",
+   "published": "2026-12-05T11:51:00+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "F1, Abu Dhabi: Norris davanti a tutti nelle ultime libere",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/sport/f1/2026/12/05/f1-norris-davanti-a-tutti-nelle-ultime-libere-di-abu-dhabi_e2e294f6-ffee-4ceb-a6ef-2efc49b69e41.html",
+   "published": "2026-12-05T11:33:00+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Ue: gli attacchi russi sui civili in Ucraina possibili crimini di guerra",
+   "source": "ANSA",
+   "link": "https://ansa.it/sito/notizie/topnews/2026/12/05/ue-attacchi-sistematici-russi-sui-civili-in-ucraina-possibili-crimini-di-guerra_9442cab1-eefd-42f0-8210-7d3cd7684345.html",
+   "published": "2026-12-05T11:28:00+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Agenzia cyber: rafforzare i sistemi digitali protetti da crittografia",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/05/agenzia-cyber-rafforzare-sistemi-digitali-protetti-da-crittografia_837eebf2-94d9-41ea-a276-c827f837bf48.html",
+   "published": "2026-12-05T09:19:00+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Confcom: dalle tredicesime 48,6 miliardi per i consumi, livello record",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/05/confcom-dalle-tredicesime-486-miliardi-per-i-consumi-livello-record_f19d575a-7099-420b-b3ac-6d2b51643102.html",
+   "published": "2026-12-05T08:07:00+00:00"
+  }
+ ]
 }

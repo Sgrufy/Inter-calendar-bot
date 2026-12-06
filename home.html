@@ -103,9 +103,13 @@ body{
 /* ---------- Colonna sinistra: partita + notizie ---------- */
 .left{display:grid;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);gap:1.1rem;min-height:0;min-width:0}
 .news{display:flex;flex-direction:column;min-height:0;overflow:hidden;border-radius:.6rem;padding:.95rem 1.5rem .5rem;background:rgba(10,22,48,.8);border:1px solid rgba(143,194,255,.18)}
-.news-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.35rem}
+.news-head{display:flex;align-items:center;gap:.9rem;margin-bottom:.35rem}
 .news-head h2{margin:0;font-size:1.1rem;font-weight:600;color:var(--velo)}
-.news-upd{font-size:.85rem;color:var(--velo);white-space:nowrap}
+.news-upd{margin-right:auto;font-size:.85rem;color:var(--velo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news-tabs{display:flex;flex:none;gap:.2rem;padding:.14rem;border-radius:999px;background:rgba(238,243,251,.07);border:1px solid rgba(143,194,255,.22)}
+.news-tabs button{border:0;background:none;color:var(--velo);font:inherit;font-size:.92rem;font-weight:600;padding:.2rem .9rem;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.news-tabs button:hover{color:var(--gesso)}
+.news-tabs button[aria-selected="true"]{background:var(--azzurro);color:#fff}
 .news-list{flex:1;min-height:0;overflow:hidden;list-style:none;margin:0;padding:0}
 .news-list li{border-top:1px solid rgba(143,194,255,.12)}
 .news-list li:first-child{border-top:0}
@@ -231,7 +235,14 @@ body{
         </article>
 
         <section class="news" id="news" aria-label="Ultime notizie">
-          <div class="news-head"><h2>Ultime notizie</h2><span class="news-upd" id="newsUpd"></span></div>
+          <div class="news-head">
+            <h2>Ultime notizie</h2>
+            <span class="news-upd" id="newsUpd"></span>
+            <div class="news-tabs" role="tablist" aria-label="Sezione notizie">
+              <button type="button" role="tab" data-cat="inter" aria-selected="true">Inter</button>
+              <button type="button" role="tab" data-cat="italia" aria-selected="false">Italia</button>
+            </div>
+          </div>
           <ul class="news-list" id="newsList"><li class="news-empty">Carico le notizie…</li></ul>
         </section>
       </div>
@@ -497,12 +508,17 @@ async function loadCalendar() {
    NOTIZIE (news.json)
    ===================================================================== */
 let NEWS = { updated: null, items: [] };
+let NEWS_TAB = load("home:newsTab") === "italia" ? "italia" : "inter";
 
 function parseNews(json) {
   const raw = json && Array.isArray(json.items) ? json.items : [];
   const items = raw
     .filter((n) => n && n.title && /^https?:\/\//i.test(String(n.link || "")))
-    .map((n) => ({ title: String(n.title), source: String(n.source || ""), link: String(n.link), published: n.published ? new Date(n.published) : null }));
+    .map((n) => ({
+      title: String(n.title), source: String(n.source || ""), link: String(n.link),
+      category: String(n.category || "inter").toLowerCase(),   // senza "category" (vecchio news.json) sono notizie Inter
+      published: n.published ? new Date(n.published) : null
+    }));
   const up = json && json.updated ? new Date(json.updated) : null;
   return { updated: up && !isNaN(up) ? up : null, items };
 }
@@ -525,15 +541,21 @@ function fitNews(list) {
   for (let i = items.length - 1; i > 0 && list.scrollHeight > list.clientHeight + 1; i--) items[i].hidden = true;
 }
 
+function newsFor(items, cat) {
+  return items.filter((n) => n.category === cat);
+}
+
 function renderNews() {
   const list = $("newsList"), upd = $("newsUpd");
-  if (!NEWS.items.length) {
-    list.innerHTML = `<li class="news-empty">Notizie non disponibili al momento.</li>`;
+  document.querySelectorAll(".news-tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.cat === NEWS_TAB)));
+  const items = newsFor(NEWS.items, NEWS_TAB);
+  if (!items.length) {
+    list.innerHTML = `<li class="news-empty">${NEWS.items.length ? "Nessuna notizia in questa sezione al momento." : "Notizie non disponibili al momento."}</li>`;
     upd.textContent = "";
     return;
   }
   const now = new Date();
-  list.innerHTML = NEWS.items.slice(0, 12).map((n) =>
+  list.innerHTML = items.slice(0, 12).map((n) =>
     `<li><a href="${esc(n.link)}" rel="noopener noreferrer"><span class="news-title">${esc(n.title)}</span>` +
     `<span class="news-meta"><span class="src">${esc(n.source)}</span><span class="ago">${agoLabel(n.published, now)}</span></span></a></li>`
   ).join("");
@@ -543,6 +565,12 @@ function renderNews() {
       : `aggiornate il ${fmtDayMonth.format(NEWS.updated)} alle ${fmtTime.format(NEWS.updated)}`;
   } else upd.textContent = "";
   requestAnimationFrame(() => fitNews(list));
+}
+
+function setupNews() {
+  document.querySelectorAll(".news-tabs button").forEach((b) =>
+    b.addEventListener("click", () => { NEWS_TAB = b.dataset.cat; store("home:newsTab", NEWS_TAB); renderNews(); })
+  );
 }
 
 async function loadNews() {
@@ -799,6 +827,7 @@ function setupSearch() {
 function init() {
   setupSearch();
   setupCity();
+  setupNews();
   loadCalendar();
   loadWeather();
   loadNews();

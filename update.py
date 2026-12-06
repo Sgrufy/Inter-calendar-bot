@@ -50,12 +50,16 @@ EPG_PW_GIORNI_MAX = 2                     # epg.pw non ha dati oltre ~2 giorni: 
 FINESTRA_PRIMA = timedelta(hours=1)       # un programma vale se inizia fino a 1h prima del calcio d'inizio...
 FINESTRA_DOPO = timedelta(minutes=30)    # ...e fino a 30 minuti dopo (esclude differite e repliche)
 NEWS_FILE = "news.json"                  # file letto dalla pagina home.html (ultime notizie)
-NEWS_MAX = 12                            # notizie salvate nel file
-NEWS_MAX_PER_FONTE = 3                   # massimo di notizie dalla stessa testata (piu' varieta')
-# Feed RSS delle notizie (nome, indirizzo). Si possono aggiungere altri feed: basta una riga.
+NEWS_MAX = 12                            # notizie salvate per ciascuna sezione
+NEWS_MAX_PER_FONTE = {"inter": 3, "italia": 12}   # massimo di notizie della stessa testata (piu' varieta' per l'Inter)
+# Feed RSS delle notizie: (sezione, nome mostrato se il feed non indica la testata, indirizzo). Una riga per feed.
+#   "inter"  = solo notizie sulla prima squadra maschile dell'Inter (si scartano femminile, Primavera/Under, altre squadre)
+#   "italia" = ultime notizie dall'Italia
 NEWS_FEEDS = [
-    ("Google News", "https://news.google.com/rss/search?q=" + quote_plus("Inter calcio -Miami -femminile -Primavera when:3d")
-     + "&hl=it&gl=IT&ceid=IT:it"),
+    ("inter", "Google News", "https://news.google.com/rss/search?q="
+     + quote_plus("Inter calcio -Miami -femminile -Primavera -Under when:3d") + "&hl=it&gl=IT&ceid=IT:it"),
+    ("inter", "ANSA", "https://www.ansa.it/sito/notizie/sport/calcio/calcio_rss.xml"),
+    ("italia", "ANSA", "https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml"),
 ]
 PAUSA_SCRAPING_SEC = 0.6                  # pausa tra richieste a siti web diversi dagli EPG (anti-blocco)
 TOLLERANZA_ORARIA_SECONDI = 21600         # usata solo dalla vecchia funzione di controllo mirato (non piu' chiamata)
@@ -132,7 +136,7 @@ _RX_ESCLUSE_PAROLA_INTERA = re.compile(r'\b(hl)\b')
 
 # Calcio femminile e squadre giovanili (Primavera, Under 23/21/19...): non sono la partita della prima squadra
 _RX_FEMMINILE_GIOVANILE = re.compile(
-    r'primavera|women|ladies|femmin|femenin|feminin|frauen|vrouwen|kobiet|женск|женщин|juniores'
+    r'primavera|women|ladies|femmin|femenin|feminin|frauen|vrouwen|kobiet|женск|женщин|juniores|next\s?gen|giovanili'
     r'|\bunder\s?(?:1[5-9]|2[0-3])\b|\bu\s?(?:1[5-9]|2[0-3])\b|\bzene\b|\bdonne\b'
 )
 
@@ -2479,21 +2483,22 @@ _RX_NOTIZIA_INTER = re.compile(r'\b(?:inter|internazionale|nerazzurr\w*)\b')
 
 
 def _titolo_notizia_pulito(titolo, fonte):
-    """Google News scrive i titoli come 'Titolo - Testata': si toglie il suffisso con la testata."""
+    """Toglie il suffisso ' - Testata' (Google News) e i marcatori '++' delle ultim'ora ANSA."""
     t = (titolo or "").strip()
     suffisso = f" - {fonte}" if fonte else ""
     if suffisso and t.endswith(suffisso):
         t = t[: -len(suffisso)].rstrip()
-    return t
+    return t.strip(" +").strip()
 
 
 def raccogli_notizie():
+    """Legge tutti i feed e ritorna le notizie scelte per sezione: [{'category', 'title', 'source', 'link', 'published'}]."""
     voci = []
-    for nome_feed, url in NEWS_FEEDS:
+    for sezione, nome_feed, url in NEWS_FEEDS:
         try:
             res = HTTP_SESSION.get(url, headers=HEADERS, timeout=12)
             if res.status_code != 200 or not res.content:
-                _log(f"   ⚠️ Notizie ({nome_feed}): HTTP {res.status_code}")
+                _log(f"   ⚠️ Notizie ({nome_feed}, {sezione}): HTTP {res.status_code}")
                 continue
             root = ET.fromstring(res.content)
             for it in root.iter('item'):
@@ -2503,40 +2508,45 @@ def raccogli_notizie():
                     continue
                 src_el = it.find('source')
                 fonte = (src_el.text or '').strip() if (src_el is not None and src_el.text) else nome_feed
-                titolo = _titolo_notizia_pulito(titolo_raw, fonte)
                 try:
                     pubblicata = email.utils.parsedate_to_datetime(it.findtext('pubDate')).astimezone(timezone.utc)
                 except Exception:
                     pubblicata = None
-                voci.append({'title': titolo, 'source': fonte, 'link': link, 'dt': pubblicata})
+                voci.append({'category': sezione, 'title': _titolo_notizia_pulito(titolo_raw, fonte),
+                             'source': fonte, 'link': link, 'dt': pubblicata})
         except Exception as e:
-            _log(f"   ⚠️ Notizie ({nome_feed}): errore ({type(e).__name__})")
+            _log(f"   ⚠️ Notizie ({nome_feed}, {sezione}): errore ({type(e).__name__})")
 
-    # Filtri: solo notizie sull'Inter maschile, senza duplicati, con un massimo per testata
     voci.sort(key=lambda v: v['dt'] or datetime(1970, 1, 1, tzinfo=timezone.utc), reverse=True)
-    scelte, titoli_visti, per_fonte = [], set(), {}
-    for v in voci:
-        t_norm = normalizza_testo(v['title'])
-        if not _RX_NOTIZIA_INTER.search(t_norm) or _RX_FEMMINILE_GIOVANILE.search(t_norm):
-            continue
-        chiave = " ".join(t_norm.split()[:8])
-        if chiave in titoli_visti or per_fonte.get(v['source'], 0) >= NEWS_MAX_PER_FONTE:
-            continue
-        titoli_visti.add(chiave)
-        per_fonte[v['source']] = per_fonte.get(v['source'], 0) + 1
-        scelte.append({
-            'title': v['title'],
-            'source': v['source'],
-            'link': v['link'],
-            'published': v['dt'].isoformat(timespec='seconds') if v['dt'] else None
-        })
-        if len(scelte) >= NEWS_MAX:
-            break
+    scelte = []
+    for sezione in dict.fromkeys(s for s, _, _ in NEWS_FEEDS):          # ordine delle sezioni come nei feed
+        titoli_visti, per_fonte, n = set(), {}, 0
+        for v in voci:
+            if v['category'] != sezione or not v['title']:
+                continue
+            t_norm = normalizza_testo(v['title'])
+            if sezione == "inter" and (not _RX_NOTIZIA_INTER.search(t_norm) or _RX_FEMMINILE_GIOVANILE.search(t_norm)):
+                continue                                                  # solo Inter maschile, prima squadra
+            chiave = " ".join(t_norm.split()[:8])
+            if chiave in titoli_visti or per_fonte.get(v['source'], 0) >= NEWS_MAX_PER_FONTE.get(sezione, NEWS_MAX):
+                continue
+            titoli_visti.add(chiave)
+            per_fonte[v['source']] = per_fonte.get(v['source'], 0) + 1
+            scelte.append({
+                'category': sezione,
+                'title': v['title'],
+                'source': v['source'],
+                'link': v['link'],
+                'published': v['dt'].isoformat(timespec='seconds') if v['dt'] else None
+            })
+            n += 1
+            if n >= NEWS_MAX:
+                break
     return scelte
 
 
 def genera_notizie(percorso=NEWS_FILE):
-    """Scrive news.json. Se non trova nulla (feed non raggiungibile) lascia il file esistente com'e'.
+    """Scrive news.json. Se non trova nulla (feed non raggiungibili) lascia il file esistente com'e'.
     Se le notizie sono le stesse del file esistente non lo riscrive (niente commit inutili)."""
     try:
         notizie = raccogli_notizie()
@@ -2554,7 +2564,10 @@ def genera_notizie(percorso=NEWS_FILE):
         payload = {'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'items': notizie}
         with open(percorso, 'w', encoding='utf-8') as f:
             json.dump(payload, f, ensure_ascii=False, indent=1)
-        _log(f"Notizie: salvate {len(notizie)} notizie in {percorso}.")
+        conteggio = {}
+        for n in notizie:
+            conteggio[n['category']] = conteggio.get(n['category'], 0) + 1
+        _log("Notizie: salvate in " + percorso + " (" + ", ".join(f"{k}: {v}" for k, v in conteggio.items()) + ").")
         return True
     except Exception as e:
         _log(f"Notizie: errore imprevisto ({type(e).__name__}: {e}). Il resto dello script continua.")
