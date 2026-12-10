@@ -3,47 +3,24 @@ VERSION:2.0
 PRODID:-//Calendario Inter V89 EPG//IT
 X-WR-CALNAME:Inter TV Broadcasts
 BEGIN:VEVENT
-SUMMARY:⚽ Borussia Dortmund vs Inter
-DTSTART:20261209T200000Z
-DTEND:20261209T220000Z
-DTSTAMP:20261209T200000Z
-UID:inter-20261209-borussia-dortmund-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: UEFA Champions League\n\n📡 Canali TV:\n
- 🎬 Prime Video\n📺 Nova Sport 6\n📺 Digi Sport 2\n📺 Prima Sport 2
- \n📺 Cosmote Sport 3 GR\n📺 RSI LA2\n⭐ Sport 1\n⭐ beIN Sports 2\n
- ⭐ Fox Sports 3\n⭐ Bein 2\n⭐ 5Sport\n⭐ beIN Sports 4\n⭐ beIN Spor
- ts 2 Astro\n⭐ TNT Sports 5\n⭐ TNT Sports 5 HBO Max\n🔵 Arena Sport 2
- \n🟡 RTS 2\n⚪ Espn 3\n⚪ Espn 2\n⚪ Espn\n⚪ SportKlub 3\n🟠 ESPN
-  Sur 2\n🟠 ESPN Sur 3\n🟠 ESPN 3 Andina\n🟠 STAN 4\n🟠 Cytavision 
- Sports 6\n🟠 M+ Liga de Campeones 6\n🟠 CANAL+LIVE 4\n🟠 blue Sport 
- 1 direct\n🟠 blue Sport D 2\n🟠 TV2 Sport 1\n🟠 Arena Premium 3\n
- 🟠 SuperSport PSL\n🟠 SuperSport Variety 1\n🟠 CANAL+EXTRA3\n🟠 Ca
- nal ESPN 3\n🟠 SS Action\n🟠 TRING SPORT 2\n🟠 blue Sport 1 direct F
- \n🟠 blue Sport 3 direct F\n🟠 SI Solocalcio\n🟠 SportitaliaHD\n🟠
-  PSL\n🟠 SS PSL\n🟠 SS Variety 4\n🟠 Premier Sports 1\n🟠 PSN1\n
- 🟠 PickxPlus Sports 3\n🟠 Canal ESPN 2\n🟠 PPV5\n🟠 SS Grandstand 
- Africa\n🟠 BOX Sport 3\n🟠 Play Sports 3\n🟠 MTV Urheilu 2\n🟠 SPO
- RTITALIA\n🟠 SRF zwei\n🟠 Magenta Sport 3.gr\n🟠 Cytavision Sports 6
- .gr\n🟠 Canal+ Live 4\n🟠 SRF 2\n🟠 Arena Sport Premium 3\n❓ HBO M
- ax
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:⚽ Inter vs Torino FC
 DTSTART:20261213T140000Z
 DTEND:20261213T160000Z
 DTSTAMP:20261213T140000Z
 UID:inter-20261213-inter-vs-torino-fc@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Digi Sport
-  2\n⭐ Setanta Sport 1\n⭐ beIN SPORTS CONNECT France\n⭐ beIN SPORTS C
- ONNECT\n⭐ Bein Sports 3\n⭐ beIN Sports 1 Hong Kong\n⭐ 5Sport\n🔵 A
- rena Sport 2\n🔵 Astro Football\n🔵 Arena Sport 1\n🟡 TV2\n⚪ Espn
- \n☀️ Paramount+\n☀️ S Sport Turkey\n☀️ S Sport\n☀️ Ziggo S
- port 2 Netherlands\n☀️ Ziggo Sport 2\n☀️ Arena Sport 1 Croatia\n
- ☀️ Canal+ Foot France\n☀️ Canal+ Foot\n☀️ STARZPLAY\n☀️ VG
- +\n☀️ Tring Sport 1\n☀️ Arena Sport 2P\n☀️ Arena Sport 3 Croat
- ia\n☀️ Arena Sport 2 Slovenia\n☀️ Canal+ Extra 2\n☀️ 5Stars\n
- 🟠 Arena Premium 2\n🟠 Cytavision Sports 4\n🟠 HN - ESPN 2\n🟠 fub
- o Sports Network 3\n🟠 SV - ESPN 2\n🟠 S Spor 2
+  2\n📺 Eleven Sports 1\n⭐ Setanta Sport 1\n⭐ beIN SPORTS CONNECT Fra
+ nce\n⭐ beIN SPORTS CONNECT\n⭐ beIN Sports Connect New Zealand\n⭐ Bei
+ n Sports 3\n⭐ beIN Sports 1 Hong Kong\n⭐ 5Sport\n🔵 Arena Sport 2\n
+ 🔵 Astro Football\n🔵 Arena Sport 1\n🟡 TV2\n⚪ Espn\n☀️ Paramo
+ unt+\n☀️ S Sport Turkey\n☀️ S Sport\n☀️ Ziggo Sport 2 Netherla
+ nds\n☀️ Ziggo Sport 2\n☀️ Arena Sport 1 Croatia\n☀️ Cytavision
+  on the Go Cyprus\n☀️ Cytavision on the Go\n☀️ Cytavision Sports 4
+  Cyprus\n☀️ Cytavision Sports 4\n☀️ STARZPLAY\n☀️ VG+\n☀️ 
+ Tring Sport 1\n☀️ Arena Sport 2P\n☀️ Arena Sport 3 Croatia\n☀️
+  Arena Sport 2 Slovenia\n☀️ Canal+ Extra 2\n☀️ 5Stars\n☀️ Aren
+ a Sport 6 Serbia\n🟠 Arena Premium 2\n🟠 HN - ESPN 2\n🟠 fubo Sports
+  Network 3\n🟠 SV - ESPN 2\n🟠 S Spor 2
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ US Lecce vs Inter
@@ -62,5 +39,14 @@ DTSTAMP:20261222T200000Z
 UID:inter-20261222-inter-lazio@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Supercoppa Italiana\n\n📡 Canali TV:\n⭐
   TNT Sports\n❓ Premier Sports\n❓ Atalanta\n❓ Napoli\n❓ Roma
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚽ Inter vs US Sassuolo Calcio
+DTSTART:20270103T113000Z
+DTEND:20270103T133000Z
+DTSTAMP:20270103T113000Z
+UID:inter-20270103-inter-vs-us-sassuolo-calcio@inter-calendar-bot
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
+ i programmazione ufficiale ⏳
 END:VEVENT
 END:VCALENDAR
