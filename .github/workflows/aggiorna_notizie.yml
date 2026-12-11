@@ -1,0 +1,47 @@
+name: Aggiorna Notizie Inter
+
+on:
+  schedule:
+    - cron: '7,37 * * * *' # Ogni 30 minuti (minuti 07 e 37: evita i picchi di GitHub all'ora esatta)
+  workflow_dispatch:       # Permette anche il lancio manuale
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true # Se una esecuzione e' ancora in corso, quella nuova la sostituisce (servono solo le notizie piu' recenti)
+
+permissions:
+  contents: write
+
+jobs:
+  aggiorna-notizie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Imposta Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Installa dipendenze
+        run: |
+          pip install requests icalendar beautifulsoup4
+
+      - name: Scarica le ultime notizie
+        run: |
+          python update.py --solo-notizie
+
+      - name: Salva e committa news.json
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f news.json ] && git add news.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Aggiornamento notizie Inter"
+          fi
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep 5
+          done
