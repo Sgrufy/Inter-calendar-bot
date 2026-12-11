@@ -833,7 +833,7 @@ function init() {
   loadNews();
   setInterval(renderMatch, 30 * 1000);
   setInterval(renderNews, 5 * 60 * 1000);
-  setInterval(loadNews, 30 * 60 * 1000);
+  setInterval(loadNews, 10 * 60 * 1000);
   setInterval(loadCalendar, CONFIG.matchRefreshMin * 60 * 1000);
   setInterval(loadWeather, CONFIG.weatherRefreshMin * 60 * 1000);
   let t;

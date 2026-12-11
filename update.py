@@ -1,4 +1,5 @@
 import os
+import sys
 import time
 import requests
 from requests.adapters import HTTPAdapter
@@ -2575,7 +2576,11 @@ def genera_notizie(percorso=NEWS_FILE):
 
 
 if __name__ == '__main__':
-    genera_notizie()        # veloce e indipendente dal resto: se fallisce non blocca il calendario
+    # python update.py --solo-notizie  -> aggiorna SOLO news.json (usato dal workflow leggero "Aggiorna Notizie Inter")
+    # python update.py                 -> aggiorna calendario e palinsesto (le notizie le gestisce l'altro workflow)
+    if "--solo-notizie" in sys.argv:
+        genera_notizie()
+        sys.exit(0)
     carica_canali_esterni()
     matches = fetch_next_matches()
     if not matches:
