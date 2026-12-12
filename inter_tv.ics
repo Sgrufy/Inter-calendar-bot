@@ -8,23 +8,14 @@ DTSTART:20261213T140000Z
 DTEND:20261213T160000Z
 DTSTAMP:20261213T140000Z
 UID:inter-20261213-inter-vs-torino-fc@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Polsat Spo
- rt Premium 2\n📺 Eleven Sports 1\n📺 Cosmote Sport 1 GR\n📺 Digi Spo
- rt 2\n📺 Prima Sport 2\n⭐ Setanta Sport 1\n⭐ Sport 1\n⭐ beIN SPORT
- S CONNECT France\n⭐ beIN SPORTS CONNECT\n⭐ beIN Sports Connect New Zea
- land\n⭐ Bein Sports 3\n⭐ beIN Sports 1 Hong Kong\n⭐ 5Sport\n⭐ beIN
-  Sports Connect Hong Kong\n🔵 Arena Sport 2\n🔵 Astro Football\n🔵 S
- port TV 3\n🔵 Arena Sport 1\n🟡 TV2\n⚪ Espn 2\n⚪ Espn\n☀️ Para
- mount+\n☀️ S Sport Turkey\n☀️ S Sport\n☀️ Ziggo Sport 2 Nether
- lands\n☀️ Ziggo Sport 2\n☀️ Arena Sport 1 Croatia\n☀️ Cytavisi
- on on the Go Cyprus\n☀️ Cytavision on the Go\n☀️ Cytavision Sports
-  4 Cyprus\n☀️ Cytavision Sports 4\n☀️ STARZPLAY\n☀️ VG+\n☀
- ️ Tring Sport 1\n☀️ Arena Sport 2P\n☀️ Arena Sport 3 Croatia\n
- ☀️ Arena Sport 2 Slovenia\n☀️ Canal+ Extra 2\n☀️ 5Stars\n☀
- ️ Arena Sport 6 Serbia\n☀️ Arena Premium 2\n🟠 HN - ESPN 2\n🟠 f
- ubo Sports Network 3\n🟠 SV - ESPN 2\n🟠 S Spor 2\n🟠 Champions TV 3
- \n🟠 SPORTITALIA\n🟠 SI Solocalcio\n🟠 S Sport Plus\n🟠 S SPORT 2
- \n🟠 Canal ESPN\n🟠 Canal Telemundo Puerto Rico
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Digi Sport
+  2\n📺 Prima Sport 2\n📺 Eleven Sports 1\n📺 Polsat Sport Premium 2
+ \n📺 Cosmote Sport 1 GR\n⭐ Setanta Sport 1\n⭐ Sport 1\n🔵 Arena Sp
+ ort 2\n🔵 Astro Football\n🔵 Sport TV 3\n⚪ Espn 2\n⚪ Espn\n🟠 Ar
+ ena Premium 2\n🟠 Cytavision Sports 4\n🟠 HN - ESPN 2\n🟠 fubo Sport
+ s Network 3\n🟠 SV - ESPN 2\n🟠 S Spor 2\n🟠 S Sport Plus\n🟠 Cham
+ pions TV 3\n🟠 S SPORT 2\n🟠 SPORTITALIA\n🟠 SI Solocalcio\n🟠 Can
+ al ESPN\n🟠 Canal Telemundo Puerto Rico\n🟠 PPV2
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ US Lecce vs Inter
@@ -32,8 +23,15 @@ DTSTART:20261218T194500Z
 DTEND:20261218T214500Z
 DTSTAMP:20261218T194500Z
 UID:inter-20261218-us-lecce-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ TNT Sports 
- 3\n❓ HBO Max
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Diema Spor
+ t 2 Bulgaria\n📺 Diema Sport 2\n⭐ TNT Sports 3\n⭐ TNT Sports 3 Engla
+ nd\n⭐ beIN Sports MAX 4 France\n⭐ beIN Sports MAX 4\n🔵 Arena Sport 
+ 1\n🟡 TV2\n☀️ Paramount+\n☀️ S Sport Turkey\n☀️ S Sport\n☀
+ ️ Arena Sport 1 Croatia\n☀️ Cytavision Sports 4 Cyprus\n☀️ Cytav
+ ision Sports 4\n☀️ Ziggo Sport 2 Netherlands\n☀️ Ziggo Sport 2\n
+ ☀️ STARZPLAY\n☀️ VG+\n☀️ Tring Sport 1\n☀️ Arena Sport 3 C
+ roatia\n☀️ Arena Sport 2 Slovenia\n☀️ Arena Sport 1 Slovakia\n❓ 
+ HBO Max
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter - Lazio
