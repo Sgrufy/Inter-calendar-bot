@@ -3,30 +3,27 @@ VERSION:2.0
 PRODID:-//Calendario Inter V89 EPG//IT
 X-WR-CALNAME:Inter TV Broadcasts
 BEGIN:VEVENT
-SUMMARY:⚽ US Lecce vs Inter
+SUMMARY:⚽ Lecce - Inter  (1-5)
 DTSTART:20261218T194500Z
 DTEND:20261218T214500Z
 DTSTAMP:20261218T194500Z
-UID:inter-20261218-us-lecce-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Max Sport 
- 3\n📺 Eleven Sports 1\n📺 Polsat Sport 3\n📺 Digi Sport 2\n📺 Prim
- a Sport 2\n📺 Cosmote Sport 2 GR\n⭐ Sport 2\n⭐ Setanta Sport 1\n⭐ 
- BeIN Sports 1\n⭐ Sport 1\n⭐ Setanta Sport 2\n⭐ TNT Sports 3\n🔵 Ar
- ena Sport 1\n🔵 Astro Football\n🔵 Sport TV 2\n🔵 Sport TV 1\n⚫ Ar
- ena Sport 1 Premium\n⚪ Espn\n⚪ Espn 2\n🟠 Arena Premium 2\n🟠 DR -
-  ESPN 2\n🟠 TV 2 SPORT X\n🟠 MTV Urheilu 1\n🟠 Cytavision Sports 4\n
- 🟠 GT - ESPN\n🟠 M+ #Vamos\n🟠 HN - ESPN\n🟠 fubo Sports Network 2
- \n🟠 NI - ESPN 2\n🟠 ESPN Norte 2\n🟠 Astro Grandstand\n🟠 Arena P
- remium 3\n🟠 SV - ESPN\n🟠 S Spor 2\n🟠 Azam Sports 3\n🟠 Champion
- s TV 3\n🟠 STARZPLAY Sports 1\n🟠 STARZPLAY Sports 2\n🟠 AD Sports P
- remium 1\n🟠 AD Sports Premium 2\n🟠 stc tv sports English\n🟠 SPORT
- ITALIA\n🟠 SI Solocalcio\n🟠 Canal ESPN 2\n🟠 BOX Sport 1\n🟠 BOX 
- Sport 10\n🟠 Fast Sports\n🟠 QSport 1 League\n🟠 Q Sport\n🟠 S Spo
- rt 2\n🟠 Tring Sport 1\n🟠 Ziggo Sport 2\n🟠 SportitaliaHD\n🟠 Q L
- eague KZ\n🟠 Canal ESPN 2 México\n🟠 Q Sport Киргизия\n🟠 M
- + Vamos ES\n🟠 Arena Sport Premium 3\n🟠 ESPN Brasil\n🟠 Cytavision 
- Sports 4.gr\n🟠 S Sport Plus\n🟠 PPV3\n🟠 Q Sport KG\n🟠 Q Sport L
- eague KZ\n❓ HBO Max
+UID:inter-20261218-lecce-inter@inter-calendar-bot
+DESCRIPTION:🏆 Competizione: FotMob Calendar\n\n📡 Canali TV:\n📺 El
+ even Sports 1\n📺 Polsat Sport 3\n📺 Digi Sport 2\n📺 Prima Sport 2
+ \n⭐ Sport 2\n⭐ Setanta Sport 1\n⭐ Sport 1\n⭐ beIN Sports 1\n⭐ TN
+ T Sports 3\n🔵 Arena Sport 1\n🔵 Astro Football\n🔵 Sport TV 2\n🔵
+  Sport TV 1\n⚫ Arena Sport 1 Premium\n⚪ Espn\n⚪ Espn 2\n🟠 Arena P
+ remium 2\n🟠 DR - ESPN 2\n🟠 TV 2 SPORT X\n🟠 MTV Urheilu 1\n🟠 Cy
+ tavision Sports 4\n🟠 GT - ESPN\n🟠 M+ #Vamos\n🟠 HN - ESPN\n🟠 NI
+  - ESPN 2\n🟠 fubo Sports Network 2\n🟠 ESPN Norte 2\n🟠 Astro Grand
+ stand\n🟠 Arena Premium 3\n🟠 SV - ESPN\n🟠 S Spor 2\n🟠 Canal ESP
+ N 2\n🟠 Azam Sports 3\n🟠 Champions TV 3\n🟠 SPORTITALIA\n🟠 SI So
+ localcio\n🟠 TRING SPORT 1\n🟠 SportitaliaHD\n🟠 Canal ESPN 2 Méxic
+ o\n🟠 S SPORT 2\n🟠 STARZPLAY Sports 1\n🟠 STARZPLAY Sports 2\n🟠 
+ S Sport Plus\n🟠 ESPN Brasil\n🟠 Arena Sport Premium 3\n🟠 Cytavisio
+ n Sports 4.gr\n🟠 Ziggo Sport 2\n🟠 BOX Sport 1\n🟠 BOX Sport 10\n
+ 🟠 M+ Vamos ES\n🟠 PPV3\n🟠 AD Sports Premium 1\n🟠 AD Sports Prem
+ ium 2\n🟠 stc tv sports English\n❓ HBO Max
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter - Lazio
@@ -37,7 +34,8 @@ UID:inter-20261222-inter-lazio@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Supercoppa Italiana\n\n📡 Canali TV:\n
  📺 Canale 5\n📺 Polsat Sport\n🔵 Arena Sport 1\n🔵 Sport TV 3\n
  🟠 Cytavision Sports 4\n🟠 Cytavision Sports 5\n🟠 fubo Sports Netwo
- rk\n🟠 Arena PREMIUM 2\n🟠 Premier Sports 1\n❓ SPORT
+ rk\n🟠 Arena PREMIUM 2\n🟠 Premier Sports 1\n❓ SPORT\n❓ Italian Su
+ per Cup
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs US Sassuolo Calcio
@@ -54,7 +52,7 @@ DTSTART:20270106T194500Z
 DTEND:20270106T214500Z
 DTSTAMP:20270106T194500Z
 UID:inter-20270106-ss-lazio-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
- i programmazione ufficiale ⏳
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n❓ Italian Sup
+ er Cup\n❓ Premier Sports 1
 END:VEVENT
 END:VCALENDAR
