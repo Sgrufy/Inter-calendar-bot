@@ -1,89 +1,110 @@
 {
- "updated": "2026-12-18T21:51:10+00:00",
+ "updated": "2026-12-19T01:10:47+00:00",
  "items": [
   {
    "category": "inter",
-   "title": "Lecce-Inter 1-5, pagelle: Dimarco magistrale, prima doppietta in A di Barella",
-   "source": "www.eurosport.it",
-   "link": "https://news.google.com/rss/articles/CBMikgJBVV95cUxQX3F1anl3bnZYWXdEdWw1RkdWQ21BSnhYdkprRHRuR256VWFDbnJqVDZxVVZhUmRBNGMzalJkLVplcTQ5U05NcUlPNFNrTzM4dHpaVmVqYnNWVHhKSDR3S3J3TXByU0l1NFhqVWtsVkRmVjNiQW5TdTdNSlpOY2p2UjZnRm52eFN1RzRmV1VMWkRrdU56TWpUZFUtNmpMRm5VZGZvdHgxS2ZLZlhBb0JHTmYwb0RFQkVaS3dTUmtmcC14azA5czM5Y3pqRG1tZHdWWG5iWUhHenZHbkQ2dHp4R1dDVGlIU2ozU3NDeGc2Ym04ZW1BRUx2N1ZoM0FTODNQQ3drb2xNSDBOZGt5SUxsektR?oc=5",
-   "published": "2026-12-18T21:46:47+00:00"
+   "title": "L'Inter ritorna al successo: 5-1 al Lecce, -5 dalla Lazio capolista",
+   "source": "Eurosport.it",
+   "link": "https://news.google.com/rss/articles/CBMivgJBVV95cUxNeXlMSnNwZ2NDc3hHek5QWG54dVRMczUwN250VVIyY0lZSXV1R3JtbUZ5bjRObnRWdmh0X2RQSzVpeS01U1h1bTRtOW5laUYycmVVY05zR3dmYkZnQlVrXzRJZm5ibnAxTE9hcklnMGw5R1ViM0lrNkQzVHVRV3pWYzNHTloyY3l2anJfVTQweVExMEY1dEZBX1FTM1hwZTdvbDlTMUQ1T1BDcEpKNV9HR0Zpc2FHUVhzOHJGVkhmcXoxSFhNLUNyNjF0b1k4VTh5Q18xMENjS2tueHI3cDlLQk1HNDZ1YmxhX1NZZjVTbk16cXdpcE1paTJuM01mZXZSaWpicm50Nll0U2RtZWlOWjc5VVVxbW1sVy1nTHF3WE5ha3A3c1pWRTRoalY5a0VuLVhHaHltelFsaDFJS3c?oc=5",
+   "published": "2026-12-19T00:30:30+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Lecce-Inter, Chivu: \"Lazio favorita, non può più nascondersi\"",
+   "source": "Sky Sport",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMC1rVFYxVEdNcWltSXBZVkhtWmsySy04aUZlVEl4RlExbHpwUHQ4czhuYkJGeUhsSXNZQU84Mnh3dXIzdGZIaXJMeVNPeEJwYVBEanRiRWNlc1c1NFdMWEJGcEp1VFRGMWltZ1daS2N6dXg5TDNTZWhoSGIyRUdYY2M4YkI0LWJB?oc=5",
+   "published": "2026-12-18T23:01:01+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Inter, Chivu: \"Serve più fame, la Lazio è la favorita\". La furia contro l'arbitro in campo: \"Così ci ho preso gol\"",
+   "source": "Sportmediaset",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPMk9RY2x5RU5qeFJneHlvOFFvT09MajE4Y0VEZUdQWERYNF9iQnh3ZlR1bVpkMmN2c3BCS1R0dmRoZWcwRlhDY0VJaVRJX2VnU3N3RmxKQ3R0Q2dFMlhlNVFKMm5xcUQ2dG9mTHFRVlNYTlYxdUd6SE1EUGUwT01GZkJZazhZWkROdk1fUnRKa0JzNzlYR0RHLXM5ZmtLejlwdlF5MEh6djJvUzZRajlKUmhrdFlzZ0ZUczR0aFlIQUwwd0nSAXhBVV95cUxOZ2xCdlJ4WEE3c2lmWnIxU1NSWWdmSFRVVmM3b3EzYXZQVmppUzF5eFZzYzREUHNaeVlvU0Y2c01ZWmxiQVdTVTk3TjBsMll6VHozNlZobENHSlhwSjV3c0NidnBHWFRLRkpmUnp3QUZHWFhadF9YVDI?oc=5",
+   "published": "2026-12-18T22:55:25+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Calcio: Lecce-Inter 1-5",
+   "source": "ANSA",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQVG1Za0picjQwSGdjQURoQmZqamlTY0Nzb0pwdzgxX0VjWHo2ZnlsNnVoQUhxNV9xRDFBbTc0bk1ObnhoVDFmWGdDMGozWGVuWFZfRG9GVzlkYng5ZW1GSnR1LWZGVTZsVEg5OXJtOFBGMUtUX3QzU1RuNGFpZy1WX3NCYXVYVVk2cVI1eDJwTl9QaVZYa3F6Q0liTHRJLVJZdnYzVEMwWk96Z3ZZdWdRLUw1V1pIN2dkVGRvQURsd9IBvwFBVV95cUxQVG1Za0picjQwSGdjQURoQmZqamlTY0Nzb0pwdzgxX0VjWHo2ZnlsNnVoQUhxNV9xRDFBbTc0bk1ObnhoVDFmWGdDMGozWGVuWFZfRG9GVzlkYng5ZW1GSnR1LWZGVTZsVEg5OXJtOFBGMUtUX3QzU1RuNGFpZy1WX3NCYXVYVVk2cVI1eDJwTl9QaVZYa3F6Q0liTHRJLVJZdnYzVEMwWk96Z3ZZdWdRLUw1V1pIN2dkVGRvQURsdw?oc=5",
+   "published": "2026-12-18T22:52:07+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Inter, Chivu: \"Era importante ritrovare la vittoria. Lazio? Sono i favoriti\"",
+   "source": "Gianluca Di Marzio",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNUmdIRjVfaFpfZTRJYW1YNncwOFRsV3U5eTF3TzFFcjFuS1lfdDlnV1J3M1dHY2RrYS1wdFRFQ3VDS1ItYnJySGNjS2p5eHJnWWtGcVN5S2ZWaEEtcjNhYkFrMmxudl95a01nalA2ZVBScjNzNlBRdzIyTXRLRnhaNVVIblBIckxLMmMxUW5yMnkxNVpoUmQzbXJKY1VDd0FXNUpqOElXXzR2cHlF?oc=5",
+   "published": "2026-12-18T22:30:00+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Manita in faccia al Lecce, l'Inter continua la rincorsa alla Lazio",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/18/manita-in-faccia-al-lecce-linter-continua-la-rincorsa-alla-lazio_6d239ba1-9ee6-4f88-8a8b-6e7e6c28ef2d.html",
+   "published": "2026-12-18T22:19:34+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "A Frosinone una Lazio da scudetto, l'Inter risponde. Attesa per Milan-Como",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/18/a-frosinone-una-lazio-da-scudetto-linter-risponde.-attesa-per-milan-como_a8a6d264-51f3-4d9c-970f-aa702f477687.html",
+   "published": "2026-12-18T22:16:34+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Le pagelle di Lecce-Inter: la partita perfetta di Barella, le incertezze di Falcone",
+   "source": "la Repubblica",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQc1RJRFYzeDRuWER3MnJwZUpZZ0swbDlURGpaTW55TFl4WXBkN1BzMFF0RzdfUlRoUERQSk9XbFF2d3Fiemxwa0ZXeFc1MUtmVFFGTkNzRUxaWUZxZDJnZWRzLVk1dXd2TFZUb0tyWldheHFGMHZkQkkxYkNSMTRpTXJYdFJtMm53dzZqWnl2UkVmWVM5VWJ3Rg?oc=5",
+   "published": "2026-12-18T22:10:35+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Inter, Bastoni: \"Nel gruppo non ci sono mele marce, la Lazio è la squadra da battere\"",
+   "source": "Sportmediaset",
+   "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOX3EzVlRsbS1IdlNsUzhTb090UXphMVZxamdJcmxtUThMZV9hN2YzZ1RSOFo1QkZZTkVFYUhuRWtJOW5DNjdUQ01pWkRMenpYaXE5QjlWSFZZVmZBbUpaTEZnWlloSllvNDFMSEc2QnlzLWRHZExTQzhHdU5yQzk2UktpQ25BdHBwY0xoZEZ4NkExS2psdHg1bDczVDNtclVpWGtGeUJYc2U4RUNMTWlYY3ZvNFpTNURfRl9TSzNkU1FCWGNxMDVOR0dzbDlnT0djOV9SOTZ6ajc4Z2VhTUpaM1JfTjdCdjBmZmVMWtIBeEFVX3lxTE9hLUNYQnA4UFRFUHdDbVVQNEFZOXJXVGRiZUhEdmZjX1dyLVFHNGxpY1ZqNV9hZV9EdlZFVW56dVRQazdqWEVOZzFmVm8teEdVVjdwT0YwZU9zbUZTWUJJVF8yUHFMR2JGYVY1SDlkZVkxWGlTOHZyRg?oc=5",
+   "published": "2026-12-18T22:08:03+00:00"
+  },
+  {
+   "category": "inter",
+   "title": "Lecce-Inter 1-5, le pagelle della partita di Serie A",
+   "source": "Sky Sport",
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE8welFxcW81NkFtQU9rVERiUS16Zi1kZm5UbTlWUDc0eVBaUmVkellOeWo2V2RaTy1rQkV3dTRoZ011WlhUbHc4VFRvY1gzODRZbzgxTW5jV0w3S2FyYm9ZY1gzc3FxeEZCY2VfOFdEZFhlTnpn?oc=5",
+   "published": "2026-12-18T22:01:20+00:00"
   },
   {
    "category": "inter",
    "title": "Serie A, Lecce-Inter 1-5: i nerazzurri ritrovano il successo con Esposito, Barella, Thuram e Bonny",
    "source": "Sportmediaset",
    "link": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxQbWNDNXM5SFIxdlh3dUNXby1QM1R4Z2VYS0lyR3F2Y2pVR0hnV3d0SHJZZ0RWQW9DYXptZHVaSklpNVc5UjlIUnpkN2RwWVhGMmRPQkRUaE1kdFA1MzBiRExLOEFTejBnOThIbzVjanl5Q2hpOVB3em51dURQTUNvTThHSWJyTUlsX3NHNWVNV3dOcnZKYURhbmoxRjVkd3ZIcDIyYjI1VWU3aVZweV9Xa2pKbGVZOVRSejMzQWN4VWowcld0NXRUTzQ1dTRnc3RRdzFMV293b2dkbEtPcVR5eGRObWhNbDhLUlFGYXRIVTM1TjZrU1UwcW95UEJMQdIBeEFVX3lxTE9sZ3hXSGREUUozZjhWdlJkbmNtb1V5b1ZIZ2NJVGZYRzc2VEY1blN1T0lXbDdfZUVvYW5udnFnb3ZzYXBEOFEtSVE4Zkl1Y0tJUVg0Z21HeWVqRVlNUWk0OG9jM19GSFJUdV9FNmpsTUlUTHJPVUNmUg?oc=5",
-   "published": "2026-12-18T21:45:00+00:00"
+   "published": "2026-12-18T21:58:02+00:00"
   },
   {
    "category": "inter",
-   "title": "L'Inter risponde alla Lazio con un'altra goleada, i nerazzurri si impongono a Lecce 5-1",
+   "title": "L'Inter torna a correre: Lecce tenero, 5-1 al Via del Mare",
+   "source": "la Repubblica",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQaGhlYlRlZ010SzVQMFpscHdDMXBBRFRyc3VTYTgyNk0wZFZDb0V2SWlZNTV5aDNLcWlKOEgyRGIzdE9YRVdKMkY0UkU4czhaMmVWdUxSYk1kTW5tdmpnc3JZX3JFSGtOUVRjTkZxMXpvLXVaQVlWTW5xU0JZWngxbUh4eTZYTzl5TFlNc2RNSU9LY3c?oc=5",
+   "published": "2026-12-18T21:57:08+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Lavori a singhiozzo in commissione sulla manovra, attese riformulazioni",
    "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/18/linter-risponde-alla-lazio-con-unaltra-goleada-i-nerazzurri-si-impongono-a-lecce_a8a6d264-51f3-4d9c-970f-aa702f477687.html",
-   "published": "2026-12-18T21:41:26+00:00"
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/19/lavori-a-singhiozzo-in-commissione-sulla-manovra-attese-riformulazioni_07b4fbcb-93c7-4690-97e5-3aca37a1d4d9.html",
+   "published": "2026-12-19T00:50:01+00:00"
   },
   {
-   "category": "inter",
-   "title": "L'Inter risponde alla Lazio e strapazza il Lecce a domicilio",
+   "category": "italia",
+   "title": "Corte d'appello boccia il veto di Trump sugli studenti stranieri ad Harvard",
    "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/18/linter-risponde-alla-lazio-e-strapazza-il-lecce-a-domicilio_aaf9eb80-5076-4d3c-a534-0c82bfd92d36.html",
-   "published": "2026-12-18T21:40:36+00:00"
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/19/corte-dappello-boccia-il-veto-di-trump-sugli-studenti-stranieri-ad-harvard_839ccb39-cdda-4e9c-9888-42074dd6367a.html",
+   "published": "2026-12-19T00:09:04+00:00"
   },
   {
-   "category": "inter",
-   "title": "L’Inter non sbaglia contro un Lecce pasticcione e contestato: 5 gol per rispondere alla Lazio",
-   "source": "Fanpage",
-   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOYnFFMEsyQW9WS21yWnlCQ1d3S3k3VVVDbHdsTk5FbHVJZVNyUXg2MG9ZNm5jWmppZTk3czI2OFRDcG50eFZWdHlSVWxRRkpFQk9IT25mWHRteFAyQ1lfMW92SC1BYl82UVBDMERwTVM5WjlRaUh1cmRRc3IzZTU1ZlFxZXlnc2xrOFJlbjlNUVlRNW1tazloQWhVbkcyWm9JWjdiX2Y3bDE5aWxVVFQ0aVQyb2k0TkJuSlpiRlJnQ01PcWJubkRZ?oc=5",
-   "published": "2026-12-18T21:38:46+00:00"
-  },
-  {
-   "category": "inter",
-   "title": "La Barba al Palo - Inter-Como: ore 18, lezione di calcio",
-   "source": "La Gazzetta del Mezzogiorno",
-   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQOERYcDIwRkNjRHlvSWJUR2FXazBlN2ZIQkhfX0RERk80amkwc21ZVzJaNExMZmhNMHViVzM3T3ZMOHFiUm1pWU5IM2NzV19QRUQ5a29EQ0JFcFZpS2ViajZtNkpTMHlwcHVJZTRkWjZLTjNvRFF6cUJFd0JhdFFFcGE3VWJqRDZMaGc4SVdxNmlOQ2xzN0dsSXFwbTZkcXY5dFdKZmZ3d294Y3dERkVUcDFoVDFmLWJKOGVnOGN3?oc=5",
-   "published": "2026-12-18T21:16:40+00:00"
-  },
-  {
-   "category": "inter",
-   "title": "Lecce-Inter: grande assist di Dimarco, Barella raddoppia con un pallonetto da urlo",
-   "source": "Sportmediaset",
-   "link": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOSzhzUW5ySXdEbkh1WWoxcGJhRWgtYTFuSVA0S0NDWEdxX1VRYWxyQ080eXpTTFlQb2MwMXJ2aGFIVkN0REEwa05xdF9YNkNMQTlGUGhndEhQRldYdXB5VWFoSFV1UUVhVkJzWEhQSVplNC03OUY4bkJjc0l2Rno4VXR3SWwxbUhZUHM1b0xLQlF0akU2QUZLeXg2dnMxOHdPY19iRVBvY3ZYRXhZcHR2UlhjVS1IQmJVeTdVYnVLZS1JZldpYVBqMXM0OGpsUGhiSTNYbDQ5VGlpNkl5UlJrTHl3YWMzQ29FQWlRWUhtUlA3QdIBf0FVX3lxTE45d2tTYjg3UHdKZ09QSEEta3NRcDJ0c3VrNWFER19wZVMyM1lLVjhteUkxWXRkMVN5OUxBTFdpUUZ4Q1loQkxLRmljVTcyT1BsUzRYTDZBY0tNVWFFMjZtZzRXOVR0TWhZVTZkbjFqNXVzOXIxTk9veU4yTWtWYVE?oc=5",
-   "published": "2026-12-18T20:52:16+00:00"
-  },
-  {
-   "category": "inter",
-   "title": "Inter, Baccin sul caso Bisseck: \"Presa decisione netta, cose che succedono anche nelle migliori famiglie\"",
-   "source": "Sportmediaset",
-   "link": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPWW80ZVBCY3Raa0Fvd0dJTU5hSDVjNnBFQjB0b2ttRFNVZ0RvczNQVlNaR3BlbmVZaVRFOGk1SHdaS2ZwckdMTGsydkZCeVVUeUVKMm1GblB2SXpLZGZrRWpWVXFxZWhQajZiNlhKd19NT25oVUxWVjBhem5VUGRsVjlpMmVLeHcyM1lhRU5QVU5RUll1SW1pU3B0bjRzYUc0dTNRRDAwd2tfNTVSQlVrdmN2WEFCdXVqZG1wTkl2blY3ZFFjS0ItOXJMdkhjWEZoQnBXU1hITjAzb0plMXY3ZzJCOExITERoMWpCVzJFZjZLMFBfQk1YbFlGczBrQdIBeEFVX3lxTFBEbTY4bC1LS285STNMM0JuNkswdzNQTTk3ZUVobUZGRmFHdFZMX1JTT3pleEE2RmdRSk1CMHZ4eU5sTVZOUVk2RU94WFIzbWJFYzNqdkhIaEVPckllTk9SVUhtVDZnekFtbkFmMjVxRnJpaVBXSS1PWA?oc=5",
-   "published": "2026-12-18T20:27:38+00:00"
-  },
-  {
-   "category": "inter",
-   "title": "Lecce-Inter interrotta al 25' del primo tempo: cos'è successo",
-   "source": "Gianluca Di Marzio",
-   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPRF8zWWhpNjFBR0JJamh2dS03YlhDS1R3cG5fWkFZMHJTbzZOSUhGc2k3S1Zsbkg2RlNEOC11RHBDalhTT0ZabkVTU0xsZTVJRVZEZUNxNC1zV2RNeWc3UjdQS3NXelB6cWFYYU53aF9PR1VTYUViR3QtVzFiWml4WGxMbVpXalZ6M0xqRTVFVndFUWxFVVhyenN6TlNDT1FIVzJxeUFEOHhVQTNTbFFCaFFn?oc=5",
-   "published": "2026-12-18T20:15:31+00:00"
-  },
-  {
-   "category": "inter",
-   "title": "Diretta Lecce Inter | Streaming video tv: nerazzurri chiamati alle risposte (Serie A, oggi 18 dicembre 2026)",
-   "source": "IlSussidiario.net",
-   "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQRWFkMUJCNG00VldoblVmeEppcUkwMWxFQXZGZnlMdVhOUmlUakJFTWZYX0F4VC1GZkhCZzM4SzY0SDk1LWhEX2lLU2ZEUWY4VG9NZVhuM1Z4TG5KeFd6emVFczZGSTNUVTV4Y2I5dXp0T0c4VmpmSXh5ZUJBV3QxVTdUWVNGSVUtTmtERVFPLVpVWERJaW00WVgxSDdnUTJfdEliZl9id3BNbjl2aVdlMFBtd1Z3dVduZkhLNGI1SG5QX3F1d2w1Zm5STVcyM1RraHlVVWNaYzhCYkpLTFV30gHkAUFVX3lxTE5DdDg4NHNLZGhmbzNZWFktVmlaTmtHNnd2VVpEZDFuVURJZ2s5emo3RVlhNDFtQVF4d3pNLXQxTXJxbXE3R3Z4VWFtcEJoaERna3pSM1EzNWRMLWs2NFlsYm9zZDgzckhhZUMtNDVPanRUMzVjZzBMY0pRNTRIWWlnU25wRWp2c3E4VXlKTElVOWxQR1VyS29LY3BPcnZaZ19pWkxQeDQwTWRVZlJnc09LVmI2T3dIMW1WZmRlX3R5aW1nd2oxbzZUNU43Y2xLb2hHbnRWbWJNenIzdXlvNG9Nd0Zsbg?oc=5",
-   "published": "2026-12-18T18:55:19+00:00"
-  },
-  {
-   "category": "inter",
-   "title": "Lecce-Inter, ufficiali: Bisseck torna in campo, Esposito con Lautaro",
-   "source": "Eurosport.it",
-   "link": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxPUnBWZWdqVTdLckNLbk9Scjk3RTNMeURvQ1IyZm52eEVGZTFOakFVVHd6SG02Y1hQS2J4MDg1b2JfRTV0U0FGQldIc3htaldGSmNtNWpSRDJFT19GbjBiQ3I3ejE5bzlGNnpheWlxeXlLZDl6aUJlOWxkamFZTnk4dHpPRTlmY3pNYmFjMnd5dWdBd01NUEVmdjdobExpbXY0MVhXZm5ObWJaS0tWZi1sZUQ2bWs3aW5RUHo3UWVTRmNDNENBbEN6MkF0eEx4SndCNDFLMmNrckJCSDlHcWFOSUZlZlpUS2pYeUNaUkEyUUxYbUo0cTlodVJ5MlBSMW8telBLTlVuODhnbk10Z0hqUDQySHpaTDFuNTV6a3VIY21ja1FGTEYtcHV3?oc=5",
-   "published": "2026-12-18T18:49:32+00:00"
-  },
-  {
-   "category": "inter",
-   "title": "Lecce-Inter: formazioni ufficiali, dove vederla (Sky, Dazn), orario e classifica Serie A",
-   "source": "Il Messaggero",
-   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPMC11cGtkNks5NTRvZkIwY0VWRnR1RFFHT3ZocDhXTERib1Uwcy0xeG0zRWdQc0tsRkFFbWxia1RBNFJHNjJuQUFFUU13V3BrMFJxcGFrbHJqNC1FTzVHZ0diYTBFOHozMHBPdEM3LU5neVplcGtuall4dlpGYzFEbC1zS25td2REaEN3MWlraGJoeWRYSS12ZGFZNVpJbGprQ3R2SjJPVnF4TTlsbEFFQVFxekp4WU9wTzg0SFhyNTUzNjBpSG5lT1BsVjNiN1HSAdQBQVVfeXFMT0J2VVVQXzg3ZEZTbHRwQnlUeDd2Wm1jT1dpSmttTGdUUmFtdUN3bVI3ME9PMXVPdV93eXBvSXVVVkcwYlhwcW9yamZKNnhlel9tN19BLXRGTmpaT2Y3bWI1MWttYWRmYjdYXzhNNndhZ3JyQ2xzZ0xQcUFwWHVwMTQ3a09HdzZUQk82aU5zeXBOaFo5YV9tcm1FNm9fN2V6Xzk3dmJMYzVwd3FMYlJCMmFfSE41UlA1a3Q0a2tWTl9MM0UyUjNVcFlEQV9wajZzemphUWM?oc=5",
-   "published": "2026-12-18T18:43:00+00:00"
+   "category": "italia",
+   "title": "Trump avverte Seul, 'ritireremo le truppe se non salderete il deficit con gli Usa'",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/18/trump-avverte-seul-ritireremo-le-truppe-se-non-salderete-il-deficit-con-gli_8a4996bd-478b-487a-9319-69319c22eaea.html",
+   "published": "2026-12-18T22:16:08+00:00"
   },
   {
    "category": "italia",
@@ -133,27 +154,6 @@
    "source": "ANSA",
    "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/18/luigi-mangione-chiede-scusa-in-aula-mi-dispiace_30526a21-00dc-4f96-89a6-950ab4bb9e1f.html",
    "published": "2026-12-18T20:48:10+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Media, 'il ministro tedesco vuole bloccare sul nascere la Commissione sull'Afd'",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/18/media-il-ministro-tedesco-vuole-bloccare-sul-nascere-la-commissione-sullafd_19ac733c-1036-4daa-9f67-76e703d71c1c.html",
-   "published": "2026-12-18T20:09:12+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Si dimette Zaluzhny ambasciatore ucraino a Londra, considerato rivale di Zelensky",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/18/si-dimette-zaluzhny-ambasciatore-ucraino-a-londra-considerato-rivale-di-zelensky_617f42a1-4375-4b1f-affe-375a3cce8574.html",
-   "published": "2026-12-18T19:22:56+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Zuppi, 'a Lampedusa una strage che si ripete, non possiamo abituarci'",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/18/zuppi-a-lampedusa-una-strage-che-si-ripete-non-possiamo-abituarci_06f082c6-7f12-4629-a5bc-78704ac2bfd2.html",
-   "published": "2026-12-18T18:58:09+00:00"
   }
  ]
 }
