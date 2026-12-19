@@ -11,8 +11,8 @@ UID:inter-20261222-inter-lazio@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Supercoppa Italiana\n\n📡 Canali TV:\n
  📺 Canale 5\n📺 Polsat Sport\n🔵 Arena Sport 1\n🔵 Sport TV 3\n
  🟡 MBC Action\n🟡 MBC 1\n🟠 Cytavision Sports 4\n🟠 Cytavision Spo
- rts 5\n🟠 Arena Premium 2\n🟠 P13 - ParamountPlus: event1\n🟠 Premie
- r Sports 1\n❓ SPORT\n❓ Italian Super Cup
+ rts 5\n🟠 Arena Premium 2\n❓ SPORT\n❓ Italian Super Cup\n❓ Premier
+  Sports 1
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs US Sassuolo Calcio
@@ -20,8 +20,8 @@ DTSTART:20270103T113000Z
 DTEND:20270103T133000Z
 DTSTAMP:20270103T113000Z
 UID:inter-20270103-inter-vs-us-sassuolo-calcio@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n🟠 P13 - Para
- mountPlus: event42
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
+ i programmazione ufficiale ⏳
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ SS Lazio vs Inter
