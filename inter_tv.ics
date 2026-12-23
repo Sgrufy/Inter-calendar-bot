@@ -3,37 +3,6 @@ VERSION:2.0
 PRODID:-//Calendario Inter V89 EPG//IT
 X-WR-CALNAME:Inter TV Broadcasts
 BEGIN:VEVENT
-SUMMARY:⚽ Inter - Lazio  (0-1)
-DTSTART:20261222T200000Z
-DTEND:20261222T220000Z
-DTSTAMP:20261222T200000Z
-UID:inter-20261222-inter-lazio@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Supercoppa Italiana\n\n📡 Canali TV:\n
- 📺 Canale 5\n📺 Max Sport 3\n📺 Polsat Sport\n⭐ Sport 1\n🔵 Aren
- a Sport 1\n🔵 Sport TV 3\n🔵 Ziggo Sport 1\n🔵 CBS Sports Network\n
- 🔵 Ziggo Sport\n🟡 TRT Spor\n🟡 Матч ТВ\n🟡 MBC Action\n🟡
-  MBC 1\n⚪ Nosso Futebol\n🟠 Arena Premium 2\n🟠 DIRECTV Sports\n🟠
-  Cytavision Sports 4\n🟠 Cytavision Sports 5\n🟠 fubo Sports Network\n
- 🟠 S Sport Plus\n🟠 Матч! Футбол 1\n🟠 TRING SPORT 1\n🟠
-  PPV1\n🟠 Heartland Decatur\, AL\n🟠 Telemundo Albuquerque\, NM\n🟠 
- Telemundo Amarillo\, TX\n🟠 Telemundo Brownsville\, TX\n🟠 Telemundo C
- hicago\, IL\n🟠 Telemundo Dallas\, TX\n🟠 Telemundo El Paso\, TX\n🟠
-  Telemundo Fort Lauderdale\, FL\n🟠 Telemundo Houston\, TX\n🟠 Telemun
- do Kissimmee\, FL\n🟠 Telemundo Las Vegas\, NV\n🟠 Telemundo Lubbock\,
-  TX\n🟠 Telemundo Manchester\, MA\n🟠 Telemundo Milwaukee\, WI\n🟠 T
- elemundo New Orleans\, LA\n🟠 Telemundo Oklahoma City\, OK\n🟠 Telemun
- do Palm Desert\, CA\n🟠 Telemundo Philadelphia\, PA\n🟠 Telemundo Phoe
- nix\, AZ\n🟠 Telemundo Sacramento\, CA\n🟠 Telemundo Salt Lake City\, 
- UT\n🟠 Telemundo San Antonio\, TX\n🟠 Telemundo San Diego\, CA\n🟠 T
- elemundo Santa Maria\, CA\n🟠 Telemundo Tampa\, FL\n🟠 Telemundo Teter
- boro\, NJ\n🟠 Telemundo Tucson\, AZ\n🟠 Telemundo Tyler\, TX\n🟠 Tel
- emundo Washington\, DC\n🟠 MBC 1 English\n🟠 TRT 3\n🟠 TRT 3 SPOR\n
- 🟠 Yes Sport 1\n🟠 Arena Sport 1 Slovenia\n🟠 BOX Sport 2\n🟠 Cham
- pions TV 3\n🟠 Premier Sports 1\n🟠 Cytavision Sports 4.gr\n🟠 Cytav
- ision Sports 5.gr\n🟠 ARENA M2 PREMIUM\n🟠 DSports\n❓ SPORT\n❓ М
- атч!\n❓ Italian Super Cup
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:⚽ Inter vs US Sassuolo Calcio
 DTSTART:20270103T113000Z
 DTEND:20270103T133000Z
@@ -48,8 +17,8 @@ DTSTART:20270106T194500Z
 DTEND:20270106T214500Z
 DTSTAMP:20270106T194500Z
 UID:inter-20270106-ss-lazio-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n❓ Italian Sup
- er Cup\n❓ Premier Sports 1
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
+ i programmazione ufficiale ⏳
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs Juventus FC
@@ -59,5 +28,14 @@ DTSTAMP:20270110T194500Z
 UID:inter-20270110-inter-vs-juventus-fc@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ TNT Sports 
  1\n❓ Borussia Dortmund\n❓ HBO Max
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚽ Parma Calcio 1913 vs Inter
+DTSTART:20270115T173000Z
+DTEND:20270115T193000Z
+DTSTAMP:20270115T173000Z
+UID:inter-20270115-parma-calcio-1913-vs-inter@inter-calendar-bot
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
+ i programmazione ufficiale ⏳
 END:VEVENT
 END:VCALENDAR
