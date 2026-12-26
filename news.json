@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-26T15:12:10+00:00",
+ "updated": "2026-12-26T19:39:14+00:00",
  "items": [
+  {
+   "category": "inter",
+   "title": "Inter, Calhanoglu verso il rinnovo: l’annuncio di Marotta",
+   "source": "TaorminaNews24",
+   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOcEkxUFAwdmdlUk1PMGcyS1cxUGVTNjBpRXJONTVfVDJyM3JkdHAyRi1qZkhUS3VzNF9TUjJta0pqel93SzZ1Y1czdEpzSE11ejhidnktWE4xWko2LXNMLXFRN3pwZUZSamtHU3Q2QzdLWXNWODNLZzdUUTlaa21MRWJvbnVUV2JpQmc?oc=5",
+   "published": "2026-12-26T15:21:03+00:00"
+  },
   {
    "category": "inter",
    "title": "Accomando: \"Ecco la macchia dell'Inter nel 2026\"",
@@ -74,16 +81,44 @@
   {
    "category": "inter",
    "title": "Inter, tutto confermato: sarà addio",
-   "source": "newsmondo.it",
+   "source": "News Mondo",
    "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPQzBSS2FxSkQ3MlBCT1dKR2w2eUdZeHBrNXh4Q3o2X19xazg3QXJEZU55YUNyZ3VfZk9HSFNEYXVxUVJfY0VWenlTbEo2VjRHbnlVWlB1RzlXWXBENi1NcXVjSVdndllDVGhwN1JwX2ptWkhYSTBxazhxZUhPYWxiZF9NMXNzSWlYeVFZSmxXcllQempEdkt0R1NFaGthZTNpbnhuNFVHbnQ?oc=5",
    "published": "2026-12-26T09:53:00+00:00"
   },
   {
-   "category": "inter",
-   "title": "Inter, Marotta accusa il milanista Scaroni: “Non ha rispettato l’accordo per farmi eleggere in Figc”",
-   "source": "la Repubblica",
-   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNVnoybUViRzBJa29vUkxqY2FaUXV5M3RxQzB3V1Bva1dLXzY4Ylh6S0d5Y0FPSF9XdGtqdE93MFhBQ2pid25rUHRQeTZNaFZWampsV09wWlFOcUY4Q1JhakgtaGRObmluX0NXMVVZS1NRQ0thbUZBVWEzMUlIRHpSRW92aHdLRTJOcy1GMHFxYnA3UTBjcUJVZmlOM0g0MUJxdDhjVkZtN01JZW1USXlISURSa0s5WkVkcUtsMGlEY3Jyd1loVGdF?oc=5",
-   "published": "2026-12-26T09:42:45+00:00"
+   "category": "italia",
+   "title": "Netanyahu, 'il governo Eisenkot si sta muovendo verso una dittatura come in Iran'",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/netanyahu-il-governo-eisenkot-si-sta-muovendo-verso-una-dittatura-come-in-iran_7fdbd603-382e-41ba-bae7-55a4317f6bf0.html",
+   "published": "2026-12-26T19:21:06+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Eisenkot, 'difendere a oltranza il diritto di manifestare, ma respingere le menzogne'",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/eisenkot-difendere-a-oltranza-il-diritto-di-manifestare-ma-respingere-le-menzogne_25a43669-6cdb-40a6-a046-fdbab84618de.html",
+   "published": "2026-12-26T18:44:38+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Oltre 7mila morti per l'epidemia di Ebola nella Repubblica Democratica del Congo",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/oltre-7mila-morti-per-lepidemia-di-ebola-nella-repubblica-democratica-del_9e594cf7-8b62-495e-a491-588a6b0cf0ee.html",
+   "published": "2026-12-26T17:31:19+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Duplice femminicidio, 'Fatiha colpita con accanimento'",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/duplice-femminicidio-fatiha-colpita-con-accanimento_78621afd-28e7-41f4-bcef-b8a12c9db352.html",
+   "published": "2026-12-26T16:13:35+00:00"
+  },
+  {
+   "category": "italia",
+   "title": "Il Papa, 'troppe volte si chiede la pace ma si vuole la guerra'",
+   "source": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/il-papa-troppe-volte-si-chiede-la-pace-ma-si-vuole-la-guerra_fe9d0a05-5bf0-4d1b-9e59-b7e83d99354c.html",
+   "published": "2026-12-26T15:57:09+00:00"
   },
   {
    "category": "italia",
@@ -119,41 +154,6 @@
    "source": "ANSA",
    "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/media-un-morto-e-13-feriti-dopo-i-raid-russi-su-kiev_a8465749-8a58-48b9-8d64-718e39db454b.html",
    "published": "2026-12-26T08:32:54+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Raid russi su Kiev, mezza città senz'acqua e almeno 11 feriti",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/raid-russi-su-kiev-mezza-citta-senzacqua-e-almeno-11-feriti_4a09d220-8614-4d86-a140-27f7354ebb45.html",
-   "published": "2026-12-26T03:24:14+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Reuters, 'nave da guerra Usa al largo delle coste di Cuba'",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/26/reuters-nave-da-guerra-usa-al-largo-delle-coste-di-cuba_b32c890f-b9d7-4984-9314-dbda8df21217.html",
-   "published": "2026-12-26T02:19:00+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Allarme missilistico ed esplosioni a Kiev poco dopo la fine della tregua",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/25/allarme-missilistico-ed-esplosioni-a-kiev-poco-dopo-la-fine-della-tregua_4974950c-f318-4ce8-91fa-6eabcc12893b.html",
-   "published": "2026-12-25T22:44:48+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Conclusa la tregua natalizia tra Russia e Ucraina",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/25/conclusa-la-tregua-natalizia-tra-russia-e-ucraina_7d6a4d71-c271-4556-b80b-74efa4e8ca58.html",
-   "published": "2026-12-25T21:10:12+00:00"
-  },
-  {
-   "category": "italia",
-   "title": "Helsinki, aereo militare russo sospettato di aver violato spazio aereo stasera",
-   "source": "ANSA",
-   "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/25/helsinki-aereo-militare-russo-sospettato-di-aver-violato-spazio-aereo-stasera_2be23f2c-f575-4d57-a3fa-34e1bb25f537.html",
-   "published": "2026-12-25T20:58:38+00:00"
   }
  ]
 }
