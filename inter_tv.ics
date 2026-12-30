@@ -8,11 +8,13 @@ DTSTART:20270103T113000Z
 DTEND:20270103T133000Z
 DTSTAMP:20270103T113000Z
 UID:inter-20270103-inter-vs-us-sassuolo-calcio@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Eleven Spo
- rts 3\n🔵 Arena Sport 1\n🔵 Astro Football\n⚪ Espn\n⚪ Espn 2\n🟠
-  Arena Premium 2\n🟠 SuperSport Variety 3 Africa\n🟠 Movistar Plus+\n
- 🟠 fubo Sports Network\n🟠 Arena PREMIUM 1\n🟠 S Spor 2\n🟠 UG - S
- uperSport Variety 2 Africa\n🟠 SS Kickoff
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Digi Sport
+  1\n📺 Prima Sport 1\n📺 Eleven Sports 3\n🔵 Arena Sport 1\n🔵 Ast
+ ro Football\n⚪ Espn\n⚪ Espn 2\n🟠 Arena Premium 2\n🟠 ESPN Sur\n
+ 🟠 SuperSport Variety 3 Africa\n🟠 GR - Cytavision Sports 4\n🟠 HN -
+  ESPN 2\n🟠 Movistar Plus+\n🟠 fubo Sports Network\n🟠 Arena PREMIUM
+  1\n🟠 SV - ESPN 2\n🟠 UG - SuperSport Variety 2 Africa\n🟠 S Spor 2
+ \n🟠 SS Kickoff\n🟠 P13 - ParamountPlus: event42
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ SS Lazio vs Inter
@@ -20,8 +22,8 @@ DTSTART:20270106T194500Z
 DTEND:20270106T214500Z
 DTSTAMP:20270106T194500Z
 UID:inter-20270106-ss-lazio-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
- i programmazione ufficiale ⏳
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n🟠 P13 - Para
+ mountPlus: event28
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs Juventus FC
@@ -30,7 +32,8 @@ DTEND:20270110T214500Z
 DTSTAMP:20270110T194500Z
 UID:inter-20270110-inter-vs-juventus-fc@inter-calendar-bot
 DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⭐ TNT Sports 
- 1\n❓ Borussia Dortmund\n❓ HBO Max
+ 1\n🟠 P13 - ParamountPlus: event31\n🟠 P13 - ParamountPlus: event43\n
+ ❓ Borussia Dortmund\n❓ HBO Max
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Parma Calcio 1913 vs Inter
