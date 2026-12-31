@@ -12,9 +12,9 @@ DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n📺 Digi Sport
   1\n📺 Prima Sport 1\n📺 Eleven Sports 3\n🔵 Arena Sport 1\n🔵 Ast
  ro Football\n⚪ Espn\n⚪ Espn 2\n🟠 Arena Premium 2\n🟠 ESPN Sur\n
  🟠 SuperSport Variety 3 Africa\n🟠 GR - Cytavision Sports 4\n🟠 HN -
-  ESPN 2\n🟠 Movistar Plus+\n🟠 fubo Sports Network\n🟠 SV - ESPN 2\n
- 🟠 Arena PREMIUM 1\n🟠 S Spor 2\n🟠 UG - SuperSport Variety 2 Africa
- \n🟠 Canal ESPN\n🟠 SS Kickoff
+  ESPN 2\n🟠 Movistar Plus+\n🟠 fubo Sports Network\n🟠 Arena PREMIUM
+  1\n🟠 SV - ESPN 2\n🟠 S Spor 2\n🟠 UG - SuperSport Variety 2 Africa
+ \n🟠 Canal ESPN\n🟠 Champions TV 3
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ SS Lazio vs Inter
@@ -22,8 +22,8 @@ DTSTART:20270106T194500Z
 DTEND:20270106T214500Z
 DTSTAMP:20270106T194500Z
 UID:inter-20270106-ss-lazio-vs-inter@inter-calendar-bot
-DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n⏳ In attesa d
- i programmazione ufficiale ⏳
+DESCRIPTION:🏆 Competizione: Serie A\n\n📡 Canali TV:\n🟠 TV 2 SPORT
+  X\n🟠 GR - Cytavision Sports 4\n❓ МАТЧ!
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:⚽ Inter vs Juventus FC
